@@ -72,9 +72,15 @@ function oddDates(subs, form) {
   return { ran, hits: ran ? subs.filter((s) => hasOddDate(s, form)).map((s) => ({ id: s._id, start: s[form.meta.start] })) : [] };
 }
 
+// Questions asked of everyone, or of everyone who agreed to the interview (form.js, afterConsent). Any
+// other condition can skip a question on purpose, so a blank there says nothing.
+const alwaysAsked = (q, form) => !form.logic.get(q.path).conditional || !!form.logic.get(q.path).afterConsent;
+const askedIn = (s, q, form) => !form.logic.get(q.path).conditional || String(s[form.consent.path] ?? '') === form.consent.yes;
+
 function withoutGps(subs, form) {
-  const ran = form.questions.some((q) => q.type === 'geopoint' && !q.inRepeat && !form.logic.get(q.path).conditional);
-  return { ran, hits: ran ? subs.filter((s) => !coordinates(s, form)).map((s) => ({ id: s._id })) : [] };
+  const points = form.questions.filter((q) => q.type === 'geopoint' && !q.inRepeat && alwaysAsked(q, form));
+  const ran = points.length > 0;
+  return { ran, hits: ran ? subs.filter((s) => points.some((q) => askedIn(s, q, form)) && !coordinates(s, form)).map((s) => ({ id: s._id })) : [] };
 }
 
 // Only questions that are always asked: a skipped question is blank on purpose. One that nobody
@@ -82,9 +88,9 @@ function withoutGps(subs, form) {
 function requiredBlank(subs, form) {
   const asked = form.questions.filter((q) => {
     const logic = form.logic.get(q.path);
-    return ANSWERED_TYPES.has(q.type) && !q.inRepeat && logic.required && !logic.conditional && subs.some((s) => !isBlank(s[q.path]));
+    return ANSWERED_TYPES.has(q.type) && !q.inRepeat && logic.required && alwaysAsked(q, form) && subs.some((s) => !isBlank(s[q.path]));
   });
-  const hits = subs.map((s) => ({ id: s._id, questions: asked.filter((q) => isBlank(s[q.path])).map((q) => q.label) }));
+  const hits = subs.map((s) => ({ id: s._id, questions: asked.filter((q) => askedIn(s, q, form) && isBlank(s[q.path])).map((q) => q.label) }));
   return { ran: asked.length > 0, hits: hits.filter((h) => h.questions.length) };
 }
 

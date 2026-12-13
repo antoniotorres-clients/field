@@ -72,9 +72,22 @@ function consentQuestion(questions, conditions) {
     }
     const [condition, opens] = [...behind].find(([, paths]) => paths.length > own.length / 2) ?? [];
     const yes = condition?.match(new RegExp(`\\$\\{${q.name}\\}\\s*(?:=|,)\\s*['"]([^'"]+)['"]`))?.[1];
-    if (yes) return { path: q.path, yes, opens };
+    if (yes) return { path: q.path, yes, opens, condition };
   }
   return null;
+}
+
+// Questions behind the consent condition and nothing else are asked in every interview that went ahead,
+// so the quality checks can expect an answer there (logic.afterConsent). Spaces in the condition do not count.
+const squeeze = (c) => String(c).replace(/\s+/g, '');
+function markAfterConsent(consent, questions, conditions, logic) {
+  if (!consent) return null;
+  const { condition, ...rest } = consent;
+  for (const q of questions) {
+    const all = conditions.get(q.path);
+    if (all.length && all.every((c) => squeeze(c) === squeeze(condition))) logic.get(q.path).afterConsent = true;
+  }
+  return rest;
 }
 
 const isRequired = (v) => v === true || /^(true|yes|true\(\))$/i.test(String(v ?? '').trim());
@@ -165,6 +178,6 @@ export function parseForm(asset, lang = 0) {
   return {
     name: asset?.name || tx`Formulário sem nome`,
     languages: Array.isArray(content.translations) ? content.translations : [],
-    questions, repeats, choices, meta, logic, sections, notes, paths, consent: consentQuestion(questions, conditions),
+    questions, repeats, choices, meta, logic, sections, notes, paths, consent: markAfterConsent(consentQuestion(questions, conditions), questions, conditions, logic),
   };
 }
