@@ -164,9 +164,17 @@ export function analyse(subs, form) {
 
 // Kobo returns a repeat as an array under the group path; each entry keeps full paths as keys:
 // { "c": [{ "c/c_age": "34" }] }. A nested repeat sits inside its parent's entries.
+// A question the form skipped for one entry, because a calculation fills it in from another question (form.js,
+// filledFrom), is read from that calculation, only where it is blank. The stored rows never change: those are copies.
 export function repeatRows(subs, repeat) {
   const parents = repeat.parent ? repeatRows(subs, repeat.parent) : subs;
-  return parents.flatMap((p) => (Array.isArray(p[repeat.path]) ? p[repeat.path] : []));
+  const rows = parents.flatMap((p) => (Array.isArray(p[repeat.path]) ? p[repeat.path] : []));
+  const filled = repeat.questions.filter((q) => q.filledFrom);
+  if (!filled.length) return rows;
+  return rows.map((r) => {
+    const gaps = filled.filter((q) => isBlank(r[q.path]) && !isBlank(r[q.filledFrom]));
+    return gaps.length ? { ...r, ...Object.fromEntries(gaps.map((q) => [q.path, r[q.filledFrom]])) } : r;
+  });
 }
 
 export const words = (text) => String(text ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/);

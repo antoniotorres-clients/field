@@ -119,3 +119,19 @@ test('review list: one row per alert, with the reason, the day and the account',
     [1, 'Crítico', 'Twin', { v: 'Like 2', s: 'wrap' }, { date: '2026-04-01' }, 'acc'],
   ]);
 });
+
+test('a member filled in by a calculation is exported as Kobo holds it: the question blank, the calculation kept', () => {
+  const census = { name: 'Census', content: { choices: [], survey: [
+    { type: 'integer', name: 'pap_age', label: ['Age of the respondent'] },
+    { type: 'begin_repeat', name: 'c', label: ['Members'] },
+    { type: 'integer', name: 'age_in', label: ['Age'] },
+    { type: 'calculate', name: 'c_age', calculation: "if(position(..) = 1, ${pap_age}, ${age_in})" },
+    { type: 'end_repeat' },
+  ] } };
+  const form = parseForm(census);
+  assert.equal(form.questions.find((q) => q.name === 'age_in').filledFrom, 'c/c_age');
+  const [head, row] = completeTable([{ _id: 1, pap_age: '41', c: [{ 'c/c_age': '41' }] }], form, formNames([census]), new Map());
+  const cell = (label) => row[head.indexOf(label)];
+  assert.equal(cell('Members 1: Age'), null);
+  assert.equal(cell('Members 1: c_age'), '41');
+});

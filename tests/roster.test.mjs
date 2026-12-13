@@ -50,6 +50,51 @@ test('nested repeats are read through their parent; forms without repeats give n
   assert.deepEqual(analyseRepeats([], parseForm({})), []);
 });
 
+// A census where member 1 of the household is the respondent: the form does not ask that member's sex and age
+// again, and calculations take them from the respondent's answers (as in a resettlement census).
+const census = (calc = {}) => parseForm({ content: { choices: [
+  { list_name: 'sex', name: 'f', label: ['Female'] }, { list_name: 'sex', name: 'm', label: ['Male'] },
+  { list_name: 'other', name: 'f', label: ['Female'] },
+], survey: [
+  { type: 'select_one sex', name: 'pap_sex', label: ['Sex of the respondent'] },
+  { type: 'integer', name: 'pap_age', label: ['Age of the respondent'] },
+  { type: 'select_one other', name: 'pap_other', label: ['Other list'] },
+  { type: 'begin_repeat', name: 'c', label: ['Household members'] },
+  { type: 'select_one sex', name: 'sex_in', label: ['Sex'], relevant: 'position(..) > 1' },
+  { type: 'calculate', name: 'c_sex', calculation: calc.sex ?? "if(position(..) = 1 and ${pap_sex} != '', ${pap_sex}, ${sex_in})" },
+  { type: 'integer', name: 'age_in', label: ['Age'], relevant: 'position(..) > 1' },
+  { type: 'calculate', name: 'c_age', calculation: calc.age ?? "if(position(..) = 1 and ${pap_age} != '', ${pap_age}, ${age_in})" },
+  { type: 'end_repeat' },
+] } });
+const households = [
+  { pap_sex: 'f', pap_age: '41', c: [{ 'c/c_sex': 'f', 'c/c_age': '41' }, { 'c/sex_in': 'm', 'c/c_sex': 'm', 'c/age_in': '12', 'c/c_age': '12' }] },
+  { pap_sex: 'm', pap_age: '35', c: [{ 'c/c_sex': 'm', 'c/c_age': '35' }] },
+  { c: [{ 'c/sex_in': 'f', 'c/c_sex': 'f' }] }, // answered, so the question's own answer counts
+];
+
+test('a member whose sex and age the form fills in from the respondent is counted', () => {
+  const f = census();
+  assert.deepEqual(f.questions.filter((q) => q.filledFrom).map((q) => [q.name, q.filledFrom]), [['sex_in', 'c/c_sex'], ['age_in', 'c/c_age']]);
+  const stored = JSON.stringify(households);
+  const [g] = analyseRepeats(households, f);
+  assert.deepEqual([g.pyramid.counted, g.pyramid.excluded], [3, 1]); // the last member has no age
+  assert.deepEqual(g.items.find((x) => x.question.name === 'sex_in').result.rows.map((r) => [r.name, r.n]), [['f', 2], ['m', 2]]);
+  assert.equal(JSON.stringify(households), stored); // the stored answers never change
+  // an answer given is never replaced by the calculation
+  const answered = [{ c: [{ 'c/sex_in': 'm', 'c/c_sex': 'f' }] }];
+  assert.equal(repeatRows(answered, f.repeats[0])[0]['c/sex_in'], 'm');
+});
+
+test('only a choice between two questions of the same kind fills a member in', () => {
+  const none = (calc) => census(calc).questions.filter((q) => q.filledFrom).map((q) => q.name);
+  assert.deepEqual(none({ age: "if(${pap_sex} = 'ha', ${pap_age}, ${age_in} div 10000)" }), ['sex_in']); // a conversion
+  assert.deepEqual(none({ sex: "if(position(..) = 1, ${pap_age}, ${sex_in})" }), ['age_in']); // another type
+  assert.deepEqual(none({ sex: "if(position(..) = 1, ${pap_other}, ${sex_in})" }), ['age_in']); // another list
+  assert.deepEqual(none({ age: "if(position(..) = 1, 1, 0) + if(position(..) = 1, ${pap_age}, ${age_in})" }), ['sex_in']); // a sum
+  assert.deepEqual(none({ sex: "if(position(..) = 1, ${pap_sex}, if(${pap_age} > 1, ${pap_sex}, ${sex_in}))" }), ['age_in']); // nested
+  assert.deepEqual(none({ sex: "if(${pap_sex} = ')', ${pap_sex}, ${sex_in})", age: '${age_in}' }), ['sex_in']); // a bracket in a text
+});
+
 test('an age in months is not taken for an age in years', () => {
   const choices = { s: [{ name: '1', label: 'Mulher' }, { name: '2', label: 'Homem' }] };
   const sex = { type: 'select_one', list: 's', name: 'q2', label: 'Sexo' };
