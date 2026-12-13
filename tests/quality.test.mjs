@@ -64,6 +64,47 @@ test('checks the form cannot answer are reported as not run, never as passed', (
   assert.equal(qualityChecks([], form).flagged, 0);
 });
 
+// A census whose location and questions are asked only after consent (as in a group shown on consent).
+const afterConsent = parseForm({ content: { survey: [
+  { type: 'select_one yn', name: 'consent', label: 'Did the respondent agree to take part?', required: true },
+  { type: 'text', name: 'village', label: 'Village', required: true, relevant: "${consent} = 'yes'" },
+  { type: 'begin_group', name: 'id', label: 'Interview', relevant: "${consent}='yes'" },
+  { type: 'geopoint', name: 'gps', label: 'Location of the house' },
+  { type: 'select_one yn', name: 'farms', label: 'Does the household farm?', required: true },
+  { type: 'begin_group', name: 'farm', label: 'Farming', relevant: "${consent} = 'yes' and ${farms} = 'yes'" },
+  { type: 'integer', name: 'plots', label: 'Number of plots', required: true },
+  { type: 'end_group' },
+  { type: 'end_group' },
+], choices: [{ list_name: 'yn', name: 'yes', label: 'Yes' }, { list_name: 'yn', name: 'no', label: 'No' }] } });
+const census = [
+  { _id: 1, consent: 'yes', 'id/gps': '-15.0 38.1 0 5', village: 'Namaruku', 'id/farms': 'yes', 'id/farm/plots': '2' },
+  { _id: 2, consent: 'yes', village: 'Namaruku', 'id/farms': 'no' }, // no location
+  { _id: 3, consent: 'no' }, // refused: nothing after consent was asked
+  { _id: 4, consent: 'yes', 'id/gps': '-15.1 38.2 0 5', 'id/farms': 'yes' }, // village left blank; plots behind a second condition
+];
+
+test('questions behind consent alone are asked in every interview that went ahead', () => {
+  assert.equal(afterConsent.logic.get('id/gps').afterConsent, true);
+  assert.equal(afterConsent.logic.get('village').afterConsent, true); // written with spaces, still the same condition
+  assert.equal(afterConsent.logic.get('id/farm/plots').afterConsent, undefined);
+  assert.deepEqual(Object.keys(afterConsent.consent).sort(), ['opens', 'path', 'yes']);
+  const { gps, required } = run(census, afterConsent).by;
+  assert.equal(gps.ran, true);
+  assert.deepEqual(ids(gps), [2]); // 3 refused
+  assert.deepEqual(required.hits, [{ id: 4, questions: ['Village'] }]);
+});
+
+test('without a consent question, a location in a conditional group is not checked', () => {
+  const noConsent = parseForm({ content: { survey: [
+    { type: 'select_one yn', name: 'home', label: 'Is anyone at home?' },
+    { type: 'begin_group', name: 'id', label: 'Interview', relevant: "${home}='yes'" },
+    { type: 'geopoint', name: 'gps', label: 'Location' },
+    { type: 'end_group' },
+  ], choices: [{ list_name: 'yn', name: 'yes', label: 'Yes' }, { list_name: 'yn', name: 'no', label: 'No' }] } });
+  assert.equal(noConsent.consent, null);
+  assert.equal(run([{ _id: 1, home: 'no' }], noConsent).by.gps.ran, false);
+});
+
 test('form logic: conditions are inherited from groups', () => {
   assert.deepEqual(form.logic.get('village'), { required: true, relevant: '', conditional: false });
   assert.equal(form.logic.get('main/hh_size').conditional, true);
