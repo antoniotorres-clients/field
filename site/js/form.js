@@ -90,6 +90,40 @@ function markAfterConsent(consent, questions, conditions, logic) {
   return rest;
 }
 
+// A repeat question can be skipped for one entry because the form fills the value in from another question of
+// the same kind: if(<condition>, ${pap_sex}, ${member_sex}), so that the first member of a household is the
+// respondent and is not asked twice. Kobo keeps what the tablet calculated, and repeatRows (analysis.js) reads it
+// there (q.filledFrom). Only that exact shape counts: the whole formula one if(), whose last two arguments are two
+// questions of the same type and list, exactly one of them in the repeat. Anything else could mean something else.
+const CHOICE = /^\s*if\s*\(.*,\s*\$\{([^}]+)\}\s*,\s*\$\{([^}]+)\}\s*\)\s*$/s;
+// True when the whole formula is one if(...): its first bracket closes at the very end ("if(a) + if(b)" is a sum).
+function isOneIf(text) {
+  const s = text.trim();
+  let depth = 0;
+  let quote = null;
+  for (let i = s.indexOf('('); i < s.length; i++) {
+    const ch = s[i];
+    if (quote) { if (ch === quote) quote = null; continue; }
+    if (ch === "'" || ch === '"') quote = ch;
+    else if (ch === '(') depth++;
+    else if (ch === ')' && --depth === 0) return i === s.length - 1;
+  }
+  return false;
+}
+
+function pairCalculated(calculated, questions) {
+  const byName = new Map();
+  for (const q of questions) byName.set(q.name, byName.has(q.name) ? null : q); // a name used twice identifies nothing
+  for (const c of calculated) {
+    const m = isOneIf(c.calculation) && CHOICE.exec(c.calculation);
+    if (!m) continue;
+    const [a, b] = [byName.get(m[1]), byName.get(m[2])];
+    if (!a || !b || a.type !== b.type || a.list !== b.list) continue;
+    const own = [a, b].filter((q) => c.repeat.questions.includes(q));
+    if (own.length === 1 && !own[0].filledFrom) own[0].filledFrom = c.path;
+  }
+}
+
 const isRequired = (v) => v === true || /^(true|yes|true\(\))$/i.test(String(v ?? '').trim());
 
 export function parseForm(asset, lang = 0) {
@@ -118,6 +152,7 @@ export function parseForm(asset, lang = 0) {
   const sections = new Map();
   const conditions = new Map(); // by question path: the conditions on it and on every group around it
   let matrix = null;
+  const calculated = []; // calculations inside repeat groups
   const add = (question, row, around = []) => {
     const repeat = innerRepeat(stack);
     const { path } = question;
@@ -172,9 +207,11 @@ export function parseForm(asset, lang = 0) {
     if (row._or_other || /\sor_other$/.test(String(row.type))) paths.add(`${path}_other`);
     if (type === 'start' || type === 'end') { meta[type] = path; continue; }
     if (type === 'note' && row.label) notes.push(fill(labelOf(row.label, '', lang)));
+    if (type === 'calculate' && innerRepeat(stack)) calculated.push({ path, calculation: String(row.calculation ?? ''), repeat: innerRepeat(stack) });
     if (META.has(type)) continue;
     add({ path, name, type, list, label: fill(labelOf(row.label, name, lang)) }, row);
   }
+  pairCalculated(calculated, questions);
   return {
     name: asset?.name || tx`Formulário sem nome`,
     languages: Array.isArray(content.translations) ? content.translations : [],
