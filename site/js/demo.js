@@ -17,7 +17,7 @@ import { claim, fingerprint } from './projects.js';
 import * as db from './store.js';
 import { drawFlight } from './tour.js';
 import { tx } from './i18n.js';
-import { EDITION, storageKey } from './edition.js';
+import { EDITION, EDITION_ID, storageKey } from './edition.js';
 
 const CONTACT = ['hello', 'antoniotorres.eu'].join('@'); // joined here, so that simple address collectors miss it
 const RELAY = 'https://demo.invalid'; // a name that can never exist
@@ -149,21 +149,23 @@ function bar() {
   return box;
 }
 
-// The yellow dot walks the transect of the splash and names each sampling point as it passes. HTML elements and
-// transforms only, so it stays smooth while the page starts behind. Returns how long the splash stays.
+// The yellow dot walks the transect of the splash and names each sampling point as it passes, in the drawing of this
+// page (index.html). HTML elements and transforms only, so it stays smooth while the page starts behind. Returns how
+// long the splash stays.
 export function walk() {
   const gate = $('#gate');
   gate.classList.remove('ask');
   if (still()) return 0;
   gate.classList.add('walking');
-  const path = $('.land .transect', gate);
+  const land = $(`.land[data-only~="${EDITION_ID}"]`, gate);
+  const path = $('.transect', land);
   const toScreen = path.getScreenCTM();
   const length = path.getTotalLength();
   const points = Array.from({ length: 121 }, (_, i) => path.getPointAtLength((length * i) / 120).matrixTransform(toScreen)).filter((p) => p.x > -30 && p.x < innerWidth + 30);
   const dot = el('i', 'walker');
   gate.append(dot);
   dot.animate(points.map((p) => ({ transform: `translate(${p.x}px, ${p.y}px)` })), { duration: WALK - 200, fill: 'both' });
-  $$('.land g', gate).forEach((station, i) => {
+  $$('g', land).forEach((station, i) => {
     if (!scenario.stations[i]) return; // a scenario with fewer names leaves the last points unnamed
     const p = new DOMPoint(0, 0).matrixTransform(station.getScreenCTM());
     const name = el('span', 'station', scenario.stations[i]);
