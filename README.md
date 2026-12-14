@@ -52,9 +52,10 @@ maps), with an optional AI interpretation layer. Personal proof of concept.
   deterrent, not security: the code is public and the check runs in the browser.
 - The page is in Portuguese or English, chosen under the login or in the settings (`site/js/i18n.js`). Texts are written in
   Portuguese, as tx`...` in the code, and `site/js/en.js` has their translations; a test fails when one is missing.
-- Under the login, two demos for visitors without an account, surveys or counts (`site/js/demo.js`): the real page with
-  two invented studies, a survey study (`demo-data.js`, with hand-written replies in the place of the AI in
-  `demo-replies.js`) and a pedestrian count (`demo-count.js`). The button chooses which one opens and its guided visit;
+- Under the login, three demos for visitors without an account, surveys, counts or school bike buses (`site/js/demo.js`):
+  the real page with three invented studies, a survey study (`demo-data.js`, with hand-written replies in the place of
+  the AI in `demo-replies.js`), a pedestrian count (`demo-count.js`) and the bike buses of two schools in Lisbon
+  (`demo-bikebus.js`, routes along real streets). The button chooses which one opens and its guided visit;
   each study is a scenario, so a new kind is one more file and one more button. The demo keeps everything in memory and
   reaches only the map backgrounds. A reload leaves it.
 - API tokens and keys are pasted into the page by the user and stay in that browser. They are never

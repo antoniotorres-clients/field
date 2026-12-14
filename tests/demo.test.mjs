@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { demoHistory, demoSurveys, HOUSEHOLDS, OPEN, PROJECT, SCENARIO as SURVEY_DEMO, SHORTAGE, VILLAGE } from '../site/js/demo-data.js';
 import * as countDemo from '../site/js/demo-count.js';
+import * as bikeDemo from '../site/js/demo-bikebus.js';
+import { bikeBusFigures } from '../site/js/bikebus.js';
 import { countFigures } from '../site/js/count.js';
 import { isCountForm, projectKind } from '../site/js/kind.js';
 import { demoReply } from '../site/js/demo-replies.js';
@@ -28,8 +30,8 @@ const households = surveys.find((s) => s.uid === HOUSEHOLDS);
 test('the demo is loaded only by its buttons on the login screen, and its visit is not in the page', () => {
   const html = read('index.html');
   const gate = html.match(/<section class="gate"[\s\S]*?<\/section>/)[0];
-  assert.deepEqual([...gate.matchAll(/data-demo="(\w+)"/g)].map((m) => m[1]), ['survey', 'count']);
-  assert.equal([...html.matchAll(/data-demo=/g)].length, 2);
+  assert.deepEqual([...gate.matchAll(/data-demo="(\w+)"/g)].map((m) => m[1]), ['survey', 'count', 'bikebus']);
+  assert.equal([...html.matchAll(/data-demo=/g)].length, 3);
   assert.doesNotMatch(html, /id="visit"|mailto:/);
   const users = readdirSync(new URL('../site/js/', import.meta.url)).filter((f) => !f.startsWith('demo') && /\.\/demo/.test(read(`js/${f}`)));
   assert.deepEqual(users, ['gate.js']);
@@ -177,7 +179,7 @@ test('on any day the counting ended the day before, and the earlier syncs hold l
 });
 
 test('each scenario opens one of its own surveys and every stop has words and a tab', () => {
-  for (const s of [SURVEY_DEMO, countDemo.SCENARIO]) {
+  for (const s of [SURVEY_DEMO, countDemo.SCENARIO, bikeDemo.SCENARIO]) {
     assert.ok(s.surveys(NOW).some(({ asset }) => asset.uid === s.open));
     assert.ok(s.stations.length >= 1 && s.stations.length <= 4); // the sampling points of the splash, at most its four
     assert.ok(s.ready);
@@ -197,5 +199,46 @@ test('the pictures of a stop exist outside the renamed folders, with their real 
     const png = readFileSync(new URL(`../site/${src}`, import.meta.url));
     assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], size, src); // width and height in the PNG header
     assert.ok(caption && alt, src);
+  }
+});
+
+/* ---------- the bike bus study (demo-bikebus.js) ---------- */
+const rides = bikeDemo.demoSurveys(NOW).map(({ asset, subs }) => ({ uid: asset.uid, title: asset.name, form: parseForm(asset), subs }));
+
+test('the page itself reads the bike bus study as a bike bus project, apart from the other two', () => {
+  assert.equal(projectKind(rides.map((s) => s.form)), 'comboio');
+  const names = [...surveys, ...counted, ...rides].map((s) => s.title.replace(/ - [^-]+$/, ''));
+  assert.deepEqual([...new Set(names)], [PROJECT, 'DEMO - T002 Baixa', bikeDemo.PROJECT]);
+});
+
+test('the stops of the bike bus visit have what their texts promise', () => {
+  const f = bikeBusFigures(rides);
+  assert.equal(f.schools.length, 2); // "duas escolas"
+  assert.deepEqual(f.lines.map((l) => `${l.code} ${l.toSchool}`), ['AZU-1 true', 'AZU-1R false', 'AZU-2 true', 'JAC-1 true', 'JAC-2 true']); // "quatro linhas para a escola e uma de regresso a casa"
+  assert.deepEqual(f.mapChecks, [], 'every route links its stops to its school');
+  for (const l of f.lines) {
+    assert.ok(l.stops.length >= 4 && l.km > 1 && l.km < 2.5, l.code);
+    assert.equal(l.stops.filter((s) => s.school).length, 1, l.code);
+  }
+  assert.ok(f.done.length > 100 && f.childTrips > 400);
+  assert.equal(f.missing.length, 2); // "dias sem registo"
+  assert.equal(f.duplicates.length, 1); // "viagens enviadas duas vezes"
+  assert.equal(f.done.filter((t) => t.mismatch).length, 1); // "contagens que não batem certo"
+  assert.ok(f.trips.some((t) => !t.done)); // "as canceladas"
+  assert.ok(f.incidents.length >= 3 && f.firstRides > 0 && f.girls > 0);
+  assert.deepEqual(f.changes.filter((c) => c.what === 'off_other_stop').map((c) => c.agreed), ['yes', 'no']); // "com ou sem acordo dos pais"
+  assert.ok(f.done.some((t) => t.ratio > 4) && f.done.some((t) => t.late !== null));
+  const html = read('index.html');
+  for (const stop of bikeDemo.SCENARIO.stops.filter((x) => x.at)) assert.match(html, new RegExp(`id="${stop.at.slice(1)}"`), stop.at);
+});
+
+test('on any day the bike bus term ended on the last weekday before it, and the earlier syncs hold fewer trips', () => {
+  for (const [now, last] of [['2026-12-14T08:00:00Z', '2026-12-11'], ['2026-12-16T23:59:00Z', '2026-12-15'], ['2027-05-03T00:00:30Z', '2027-04-30']]) {
+    const given = bikeDemo.demoSurveys(Date.parse(now));
+    const [lines, trips] = given;
+    assert.equal(trips.subs.map((x) => x['setup/trip_date']).sort().at(-1), last, now);
+    assert.ok(lines.subs.every((x) => x.valid_from <= trips.subs[0]['setup/trip_date']));
+    const counts = bikeDemo.demoHistory(given, Date.parse(now)).filter((h) => h.asset.uid === trips.asset.uid).map((h) => h.pulled.length);
+    assert.ok(counts[0] > 0 && counts[0] < counts[1] && counts[1] < trips.subs.length, `${now}: ${counts}`);
   }
 });

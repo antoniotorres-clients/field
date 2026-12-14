@@ -8,6 +8,8 @@ export const EN = {
   'Entrar': 'Log in',
   'Ainda não tens conta? Vê a demonstração de': 'No account yet? See the demo for',
   'ou de': 'or',
+  ', de': ',',
+  'comboios de bicicleta': 'school bike buses',
   'Análise automática de inquéritos do KoboToolbox': 'Automatic analysis of KoboToolbox surveys',
   'Sincronizar Inquérito': 'Sync survey',
   'Sincronizar tudo': 'Sync all',
