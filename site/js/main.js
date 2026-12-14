@@ -27,8 +27,9 @@ import { drawProject, initProjectView, setView, showView } from './project-view.
 import { initProjectList, showSurveys, showListLoading, markOpen, readySearch } from './project-list.js';
 import { $, $$, el, NF, NF1, hbars, columns, pyramid, tableToggle, toast, initTooltip } from './charts.js';
 import { LOCALE, translatePage, tx } from './i18n.js';
-import { isCountForm, projectKind } from './kind.js';
+import { isCountForm, isLineForm, isTripForm, projectKind } from './kind.js';
 import { countHero, countScope, drawCounts } from './count-view.js';
+import { bikeBusHero, drawBikeBus } from './bikebus-view.js';
 
 const KEYS = { relay: 'kc.relay', token: 'kc.token', project: 'kc.project', known: 'kc.known', owner: 'kc.owner' };
 const state = { uid: null, form: null, present: [], unknown: 0, records: [], syncs: [], names: new Set(), remote: null, people: [], busy: false, kind: 'survey' };
@@ -158,7 +159,8 @@ function renderScope() {
     hero(...countHero(project));
     return;
   }
-  if (inProject) projectHero(project);
+  if (inProject && state.kind === 'comboio' && state.form) hero(...bikeBusHero(project));
+  else if (inProject) projectHero(project);
   else if (view === 'list') listHero();
   else if (state.form) surveyHero(project, title);
   else hero(project ? tx`Inquérito do projeto ${project.name}` : tx`Inquérito`, title, [tx`ID no KoboToolbox: ${state.uid}`], '–', tx`submissões`, '');
@@ -249,6 +251,7 @@ async function renderProject() {
   const { project } = state.form ? openTitle() : {};
   if (!project) return;
   if (state.kind === 'count') return renderCounts(turn, project);
+  if (state.kind === 'comboio') return renderBikeBus(turn, project);
   if (drawn !== project.key) { $('#projectView').replaceChildren(el('p', 'muted', tx`A juntar os inquéritos do projeto…`)); $('#projectNote').textContent = ''; drawn = project.key; }
   try {
     const members = projectSurveys();
@@ -269,11 +272,12 @@ async function renderProject() {
   }
 }
 
-/* ---------- count projects (Field Counter): one screen, see count-view.js ---------- */
-// The kind of the open survey's project (kind.js). A survey whose form is not a count form decides at once, without
-// reading anything else; a count form needs every survey of its project, so the kind stays survey until they are known.
+/* ---------- count projects (Field Counter): one screen, see count-view.js; bike bus projects: bikebus-view.js ---------- */
+// The kind of the open survey's project (kind.js). A survey whose form is neither a count form nor a bike bus form
+// decides at once, without reading anything else; the others need every survey of their project, so the kind stays
+// survey until they are known.
 async function kindOfOpen() {
-  if (!state.form || !isCountForm(state.form)) return 'survey';
+  if (!state.form || !(isCountForm(state.form) || isLineForm(state.form) || isTripForm(state.form))) return 'survey';
   const listed = listedSurvey();
   if (!listed?.project) return 'survey';
   const { uid, form } = state;
@@ -300,6 +304,18 @@ async function renderCounts(turn, project) {
     renderScope();
   } catch (err) {
     if (turn === drawing) $('#countOverviewBody').replaceChildren(el('p', 'pwarn', tx`Não foi possível mostrar a contagem. ${err.message}`));
+  }
+}
+
+// The project's surveys, read as one bike bus project, in the place of the project overview. The survey tabs stay.
+async function renderBikeBus(turn, project) {
+  try {
+    const read = await Promise.all(projectSurveys().map(async (s) => (s.uid === state.uid ? { ...s, form: state.form, subs: state.present } : { ...s, ...(await readSurvey(s.uid)) })));
+    if (turn !== drawing || state.kind !== 'comboio') return;
+    drawBikeBus({ key: project.key, name: project.name, surveys: read.filter((s) => s.form).map(({ uid, title, form, subs }) => ({ uid, title, form, subs })) });
+    renderScope();
+  } catch (err) {
+    if (turn === drawing) $('#bbOverviewBody').replaceChildren(el('p', 'pwarn', tx`Não foi possível mostrar os comboios. ${err.message}`));
   }
 }
 
@@ -573,6 +589,7 @@ function render() {
   const has = !!(state.uid && state.form);
   document.body.dataset.kind = has ? state.kind : 'survey';
   $$('.count-data').forEach((s) => { s.hidden = !has || state.kind !== 'count'; });
+  $$('.bike-data').forEach((s) => { s.hidden = !has || state.kind !== 'comboio'; });
   $$('.needs-data').forEach((s) => { s.hidden = !has; });
   $$('nav.areas a.needs-data').forEach((a) => { a.hidden = !has; });
   const last = state.syncs[state.syncs.length - 1];

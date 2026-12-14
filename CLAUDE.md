@@ -77,6 +77,12 @@ KoboCollect (tablet) --submits--> KoboToolbox EU API <--GET-- Worker relay <--GE
   the content of its surveys, and its results from fixed rules; AI text may come later. Opening a survey always
   syncs every survey of its project, so the "Sincronizar ao abrir" option is gone. Counts of different surveys are
   compared, never added, because a share of households and a number of group sessions measure different things.
+- **School bike bus projects.** Owner decision of 2026-12-14: a project whose surveys include the line form and the
+  trip form of the `bici` repository (`forms/README.md` is the contract) opens on its own seven sections, in blue:
+  overview, lines, stops, trips, safety, impact and checks. `site/js/kind.js` recognises them by field names only;
+  `bikebus.js` computes, `bikebus-view.js` draws. The survey tabs still open the usual survey analysis. Maps must
+  make sense: each line is drawn as its traced route, linking its stops to the school, and a stop far from the route
+  or a route that does not reach the school is listed to check.
 - **Relay instead of direct calls.** Tested on 2026-12-05: the KoboToolbox API returns no
   `Access-Control-Allow-Origin` header, so a browser page on another origin cannot read it. The OpenAI
   and Anthropic APIs both allow browser origins (the Anthropic API needs the

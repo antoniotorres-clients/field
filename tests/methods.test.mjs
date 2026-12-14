@@ -6,6 +6,7 @@ import { DATES } from '../site/js/analysis.js';
 import { CROSS } from '../site/js/crosstab.js';
 import { FINDINGS } from '../site/js/findings.js';
 import { LIMITS } from '../site/js/quality.js';
+import { BIKEBUS } from '../site/js/bikebus.js';
 
 const sheet = readFileSync(new URL('../site/index.html', import.meta.url), 'utf8').match(/<dialog id="methods"[\s\S]*?<\/dialog>/)[0];
 const pt = (n) => String(n).replace('.', ',');
@@ -23,5 +24,7 @@ test('the technical sheet quotes the limits used by the code', () => {
     `${pt(LIMITS.iqrFactor)} amplitudes interquartis`,
     `ou ${LIMITS.farFactor} nos números pequenos`,
     `mais de ${LIMITS.maxAge} anos`,
+    `até ${BIKEBUS.late} minutos depois da prevista`,
+    `a mais de ${BIKEBUS.offRoute} m do traçado`,
   ]) assert.ok(sheet.includes(text), text);
 });

@@ -22,6 +22,9 @@ maps), with an optional AI interpretation layer. Personal proof of concept.
   of the project: what it studies, who was heard, where, the effort, and what the surveys answer on the same
   subjects. It uses fixed rules on the form texts, without AI. Opening a survey syncs its whole project; a survey
   that could not be updated is named.
+- A school bike bus project (`site/js/bikebus.js`, limits in `BIKEBUS`, drawn by `bikebus-view.js`) holds the line
+  form and the trip form of the `bici` repository. The project opens on the map of the lines, the load of each stop,
+  the calendar of trips, children per adult, incidents and kilometres cycled; `kind.js` recognises it by its fields.
 - The technical sheet, opened from the footer, says how the numbers are calculated and which standards
   and methods they follow. `tests/methods.test.mjs` checks the limits it quotes against the code.
 - The quality checks (`site/js/quality.js`, thresholds in `LIMITS`) point at submissions to review and

@@ -1,0 +1,363 @@
+{
+ "uid": "aTestLine07",
+ "name": "TEST - T26997 Comboios - Linhas",
+ "asset_type": "survey",
+ "content": {
+  "schema": "1",
+  "survey": [
+   {
+    "type": "start",
+    "name": "start"
+   },
+   {
+    "type": "end",
+    "name": "end"
+   },
+   {
+    "type": "calculate",
+    "name": "bb_contract",
+    "calculation": "'1'"
+   },
+   {
+    "type": "text",
+    "name": "line_code",
+    "label": [
+     "Código da linha"
+    ],
+    "required": "yes",
+    "constraint": "regex(., '^[A-Za-z0-9-]{2,20}$')",
+    "constraint_message": "Código: só letras, algarismos e hífen, de 2 a 20 caracteres.",
+    "hint": [
+     "Curto e igual em todas as versões desta linha. A volta tem o seu próprio código, por exemplo ALV-1 e ALV-1R."
+    ]
+   },
+   {
+    "type": "select_one",
+    "name": "direction",
+    "label": [
+     "Sentido"
+    ],
+    "required": "yes",
+    "select_from_list_name": "direction"
+   },
+   {
+    "type": "text",
+    "name": "outbound_line",
+    "label": [
+     "Código da linha de ida que esta volta acompanha"
+    ],
+    "relevant": "${direction} = 'from_school'",
+    "constraint": "regex(., '^[A-Za-z0-9-]{2,20}$')",
+    "constraint_message": "Código: só letras, algarismos e hífen, de 2 a 20 caracteres."
+   },
+   {
+    "type": "text",
+    "name": "school",
+    "label": [
+     "Escola"
+    ],
+    "required": "yes"
+   },
+   {
+    "type": "integer",
+    "name": "school_pupils",
+    "label": [
+     "Alunos do 1.º ciclo na escola (opcional)"
+    ],
+    "hint": [
+     "Serve para medir a adesão."
+    ],
+    "constraint": ". >= 1 and . <= 5000",
+    "constraint_message": "Entre 1 e 5000."
+   },
+   {
+    "type": "time",
+    "name": "school_start",
+    "label": [
+     "Hora de entrada na escola"
+    ],
+    "required": "yes",
+    "relevant": "${direction} = 'to_school'"
+   },
+   {
+    "type": "time",
+    "name": "school_end",
+    "label": [
+     "Hora de saída da escola"
+    ],
+    "required": "yes",
+    "relevant": "${direction} = 'from_school'"
+   },
+   {
+    "type": "select_multiple",
+    "name": "weekdays",
+    "label": [
+     "Dias em que a linha circula"
+    ],
+    "required": "yes",
+    "select_from_list_name": "weekdays"
+   },
+   {
+    "type": "select_one",
+    "name": "status",
+    "label": [
+     "Estado da linha"
+    ],
+    "required": "yes",
+    "default": "active",
+    "select_from_list_name": "line_status"
+   },
+   {
+    "type": "date",
+    "name": "valid_from",
+    "label": [
+     "Em vigor desde"
+    ],
+    "required": "yes"
+   },
+   {
+    "type": "geotrace",
+    "name": "route",
+    "label": [
+     "Percurso, no sentido da viagem"
+    ],
+    "required": "yes",
+    "hint": [
+     "Da primeira à última paragem. Toca no mapa em cada esquina, ou percorre a linha com o GPS ligado."
+    ]
+   },
+   {
+    "type": "note",
+    "name": "stops_note",
+    "label": [
+     "Paragens pela ordem da viagem. A escola é a última paragem na ida e a primeira na volta."
+    ]
+   },
+   {
+    "type": "begin_repeat",
+    "name": "stops",
+    "label": [
+     "Paragem"
+    ]
+   },
+   {
+    "type": "calculate",
+    "name": "order",
+    "calculation": "position(..)"
+   },
+   {
+    "type": "text",
+    "name": "stop_id",
+    "label": [
+     "Código da paragem ${order}"
+    ],
+    "required": "yes",
+    "constraint": "regex(., '^[A-Za-z0-9-]{2,20}$')",
+    "constraint_message": "Código: só letras, algarismos e hífen, de 2 a 20 caracteres.",
+    "hint": [
+     "O mesmo código na ida, na volta e em todas as versões da linha, por exemplo ALV-P3. A escola também tem código."
+    ]
+   },
+   {
+    "type": "text",
+    "name": "stop_name",
+    "label": [
+     "Nome da paragem"
+    ],
+    "required": "yes"
+   },
+   {
+    "type": "geopoint",
+    "name": "point",
+    "label": [
+     "Local da paragem"
+    ],
+    "required": "yes"
+   },
+   {
+    "type": "time",
+    "name": "planned",
+    "label": [
+     "Hora prevista"
+    ],
+    "required": "yes"
+   },
+   {
+    "type": "select_one",
+    "name": "place",
+    "label": [
+     "Tipo de local"
+    ],
+    "required": "yes",
+    "select_from_list_name": "place"
+   },
+   {
+    "type": "select_one",
+    "name": "crossing",
+    "label": [
+     "Para chegar aqui, as crianças têm de atravessar uma rua sem semáforo?"
+    ],
+    "required": "yes",
+    "select_from_list_name": "yes_no"
+   },
+   {
+    "type": "image",
+    "name": "photo",
+    "label": [
+     "Fotografia (opcional)"
+    ]
+   },
+   {
+    "type": "text",
+    "name": "stop_notes",
+    "label": [
+     "Notas sobre a paragem"
+    ]
+   },
+   {
+    "type": "end_repeat"
+   },
+   {
+    "type": "text",
+    "name": "notes",
+    "label": [
+     "Notas"
+    ],
+    "appearance": "multiline"
+   }
+  ],
+  "choices": [
+   {
+    "list_name": "direction",
+    "name": "to_school",
+    "label": [
+     "Para a escola (ida)"
+    ]
+   },
+   {
+    "list_name": "direction",
+    "name": "from_school",
+    "label": [
+     "Da escola para casa (volta)"
+    ]
+   },
+   {
+    "list_name": "yes_no",
+    "name": "yes",
+    "label": [
+     "Sim"
+    ]
+   },
+   {
+    "list_name": "yes_no",
+    "name": "no",
+    "label": [
+     "Não"
+    ]
+   },
+   {
+    "list_name": "weekdays",
+    "name": "mon",
+    "label": [
+     "Segunda"
+    ]
+   },
+   {
+    "list_name": "weekdays",
+    "name": "tue",
+    "label": [
+     "Terça"
+    ]
+   },
+   {
+    "list_name": "weekdays",
+    "name": "wed",
+    "label": [
+     "Quarta"
+    ]
+   },
+   {
+    "list_name": "weekdays",
+    "name": "thu",
+    "label": [
+     "Quinta"
+    ]
+   },
+   {
+    "list_name": "weekdays",
+    "name": "fri",
+    "label": [
+     "Sexta"
+    ]
+   },
+   {
+    "list_name": "line_status",
+    "name": "active",
+    "label": [
+     "Ativa"
+    ]
+   },
+   {
+    "list_name": "line_status",
+    "name": "suspended",
+    "label": [
+     "Suspensa"
+    ]
+   },
+   {
+    "list_name": "line_status",
+    "name": "closed",
+    "label": [
+     "Encerrada"
+    ]
+   },
+   {
+    "list_name": "place",
+    "name": "sidewalk",
+    "label": [
+     "Passeio"
+    ]
+   },
+   {
+    "list_name": "place",
+    "name": "square",
+    "label": [
+     "Praça ou largo"
+    ]
+   },
+   {
+    "list_name": "place",
+    "name": "park",
+    "label": [
+     "Jardim ou parque"
+    ]
+   },
+   {
+    "list_name": "place",
+    "name": "school_gate",
+    "label": [
+     "Portão da escola"
+    ]
+   },
+   {
+    "list_name": "place",
+    "name": "other",
+    "label": [
+     "Outro"
+    ]
+   }
+  ],
+  "settings": {
+   "form_title": "Comboio de bicicletas: linha",
+   "form_id": "bikebus_line",
+   "version": "2026121302"
+  },
+  "translations": [
+   null
+  ],
+  "translated": [
+   "label",
+   "hint"
+  ]
+ }
+}

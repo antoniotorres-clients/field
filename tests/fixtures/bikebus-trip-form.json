@@ -1,0 +1,672 @@
+{
+ "uid": "aTestTrip08",
+ "name": "TEST - T26997 Comboios - Viagens",
+ "asset_type": "survey",
+ "content": {
+  "schema": "1",
+  "survey": [
+   {
+    "type": "start",
+    "name": "start"
+   },
+   {
+    "type": "end",
+    "name": "end"
+   },
+   {
+    "type": "calculate",
+    "name": "bb_contract",
+    "calculation": "'1'"
+   },
+   {
+    "type": "calculate",
+    "name": "source",
+    "calculation": "'kobocollect'"
+   },
+   {
+    "type": "begin_group",
+    "name": "setup",
+    "label": [
+     "Viagem"
+    ],
+    "appearance": "field-list"
+   },
+   {
+    "type": "select_one_from_file",
+    "name": "line",
+    "label": [
+     "Linha"
+    ],
+    "required": "yes",
+    "default": "${last-saved#line}",
+    "file": "lines.csv"
+   },
+   {
+    "type": "date",
+    "name": "trip_date",
+    "label": [
+     "Data"
+    ],
+    "required": "yes",
+    "default": "today()"
+   },
+   {
+    "type": "select_one",
+    "name": "status",
+    "label": [
+     "A viagem realizou-se?"
+    ],
+    "required": "yes",
+    "default": "done",
+    "select_from_list_name": "trip_status"
+   },
+   {
+    "type": "select_one",
+    "name": "cancel_reason",
+    "label": [
+     "Porque foi cancelada?"
+    ],
+    "required": "yes",
+    "relevant": "${status} = 'cancelled'",
+    "select_from_list_name": "cancel_reason"
+   },
+   {
+    "type": "text",
+    "name": "cancel_note",
+    "label": [
+     "Qual foi o motivo?"
+    ],
+    "required": "yes",
+    "relevant": "${cancel_reason} = 'other'"
+   },
+   {
+    "type": "end_group"
+   },
+   {
+    "type": "calculate",
+    "name": "direction",
+    "calculation": "pulldata('lines', 'direction', 'name', ${line})"
+   },
+   {
+    "type": "calculate",
+    "name": "n_stops",
+    "calculation": "pulldata('lines', 'n_stops', 'name', ${line})"
+   },
+   {
+    "type": "begin_repeat",
+    "name": "stops",
+    "label": [
+     "Paragem"
+    ],
+    "repeat_count": "${n_stops}",
+    "relevant": "${status} = 'done'",
+    "appearance": "field-list"
+   },
+   {
+    "type": "calculate",
+    "name": "order",
+    "calculation": "position(..)"
+   },
+   {
+    "type": "calculate",
+    "name": "stop_id",
+    "calculation": "pulldata('stops', 'stop_id', 'name', concat(${line}, '-', ${order}))"
+   },
+   {
+    "type": "calculate",
+    "name": "stop_name",
+    "calculation": "pulldata('stops', 'label', 'name', concat(${line}, '-', ${order}))"
+   },
+   {
+    "type": "calculate",
+    "name": "planned",
+    "calculation": "pulldata('stops', 'planned', 'name', concat(${line}, '-', ${order}))"
+   },
+   {
+    "type": "calculate",
+    "name": "role",
+    "calculation": "pulldata('stops', 'role', 'name', concat(${line}, '-', ${order}))"
+   },
+   {
+    "type": "calculate",
+    "name": "expected",
+    "calculation": "pulldata('stops', 'expected', 'name', concat(${line}, '-', ${order}))"
+   },
+   {
+    "type": "calculate",
+    "name": "stop_label",
+    "calculation": "concat(${order}, ' · ', ${stop_name}, ' · ', ${planned}, if(${expected} != '', concat(' · esperadas ', ${expected}), ''), if(${direction} = 'to_school' and ${role} = 'terminal', ' · chegada: conta todas', ''), if(${direction} = 'from_school' and ${role} = 'origin', ' · partida: conta todas', ''))"
+   },
+   {
+    "type": "note",
+    "name": "stop_note",
+    "label": [
+     "${stop_label}"
+    ]
+   },
+   {
+    "type": "integer",
+    "name": "girls_on",
+    "label": [
+     "Entraram: raparigas"
+    ],
+    "required": "yes",
+    "appearance": "counter",
+    "default": "0",
+    "relevant": "(${direction} = 'to_school' and ${role} != 'terminal') or (${direction} = 'from_school' and ${role} = 'origin')",
+    "constraint": ". >= 0 and . <= 60",
+    "constraint_message": "Entre 0 e 60."
+   },
+   {
+    "type": "integer",
+    "name": "boys_on",
+    "label": [
+     "Entraram: rapazes"
+    ],
+    "required": "yes",
+    "appearance": "counter",
+    "default": "0",
+    "relevant": "(${direction} = 'to_school' and ${role} != 'terminal') or (${direction} = 'from_school' and ${role} = 'origin')",
+    "constraint": ". >= 0 and . <= 60",
+    "constraint_message": "Entre 0 e 60."
+   },
+   {
+    "type": "integer",
+    "name": "girls_off",
+    "label": [
+     "Saíram: raparigas"
+    ],
+    "required": "yes",
+    "appearance": "counter",
+    "default": "0",
+    "relevant": "(${direction} = 'from_school' and ${role} != 'origin') or (${direction} = 'to_school' and ${role} = 'terminal')",
+    "constraint": ". >= 0 and . <= 60",
+    "constraint_message": "Entre 0 e 60."
+   },
+   {
+    "type": "integer",
+    "name": "boys_off",
+    "label": [
+     "Saíram: rapazes"
+    ],
+    "required": "yes",
+    "appearance": "counter",
+    "default": "0",
+    "relevant": "(${direction} = 'from_school' and ${role} != 'origin') or (${direction} = 'to_school' and ${role} = 'terminal')",
+    "constraint": ". >= 0 and . <= 60",
+    "constraint_message": "Entre 0 e 60."
+   },
+   {
+    "type": "calculate",
+    "name": "on_n",
+    "calculation": "coalesce(${girls_on}, 0) + coalesce(${boys_on}, 0)"
+   },
+   {
+    "type": "calculate",
+    "name": "off_n",
+    "calculation": "coalesce(${girls_off}, 0) + coalesce(${boys_off}, 0)"
+   },
+   {
+    "type": "calculate",
+    "name": "time",
+    "calculation": "if(${on_n} + ${off_n} > 0, once(now()), '')"
+   },
+   {
+    "type": "end_repeat"
+   },
+   {
+    "type": "calculate",
+    "name": "total_on",
+    "calculation": "sum(${on_n})"
+   },
+   {
+    "type": "calculate",
+    "name": "total_off",
+    "calculation": "sum(${off_n})"
+   },
+   {
+    "type": "begin_group",
+    "name": "wrapup",
+    "label": [
+     "Depois da viagem"
+    ],
+    "appearance": "field-list",
+    "relevant": "${status} = 'done'"
+   },
+   {
+    "type": "note",
+    "name": "totals_note",
+    "label": [
+     "Entraram ${total_on} crianças e saíram ${total_off}."
+    ]
+   },
+   {
+    "type": "note",
+    "name": "mismatch_note",
+    "label": [
+     "Não bate certo: revê as contagens, ou regista abaixo quem saiu ou entrou a meio."
+    ],
+    "relevant": "${total_on} != ${total_off}"
+   },
+   {
+    "type": "integer",
+    "name": "leaders",
+    "label": [
+     "Maquinistas"
+    ],
+    "required": "yes",
+    "appearance": "counter",
+    "default": "1",
+    "constraint": ". >= 1 and . <= 30",
+    "constraint_message": "Entre 1 e 30.",
+    "hint": [
+     "Adultos da equipa, contigo incluído."
+    ]
+   },
+   {
+    "type": "integer",
+    "name": "adults",
+    "label": [
+     "Outros adultos que pedalaram com o comboio (pais, voluntários)"
+    ],
+    "required": "yes",
+    "appearance": "counter",
+    "default": "0",
+    "constraint": ". >= 0 and . <= 50",
+    "constraint_message": "Entre 0 e 50."
+   },
+   {
+    "type": "select_one",
+    "name": "weather",
+    "label": [
+     "Tempo"
+    ],
+    "required": "yes",
+    "select_from_list_name": "weather"
+   },
+   {
+    "type": "select_one",
+    "name": "has_changes",
+    "label": [
+     "Houve estreias, mudanças de paragem, ou alguém saiu ou entrou a meio?"
+    ],
+    "required": "yes",
+    "default": "no",
+    "select_from_list_name": "yes_no"
+   },
+   {
+    "type": "select_one",
+    "name": "has_incidents",
+    "label": [
+     "Houve alguma ocorrência?"
+    ],
+    "required": "yes",
+    "default": "no",
+    "select_from_list_name": "yes_no"
+   },
+   {
+    "type": "end_group"
+   },
+   {
+    "type": "begin_repeat",
+    "name": "changes",
+    "label": [
+     "O que foi diferente"
+    ],
+    "relevant": "${has_changes} = 'yes'",
+    "appearance": "field-list"
+   },
+   {
+    "type": "select_one",
+    "name": "what",
+    "label": [
+     "O que aconteceu?"
+    ],
+    "required": "yes",
+    "select_from_list_name": "change_kind"
+   },
+   {
+    "type": "select_one_from_file",
+    "name": "stop",
+    "label": [
+     "Em que paragem?"
+    ],
+    "required": "yes",
+    "choice_filter": "line = ${line}",
+    "file": "stops.csv"
+   },
+   {
+    "type": "integer",
+    "name": "count",
+    "label": [
+     "Quantas crianças?"
+    ],
+    "required": "yes",
+    "appearance": "counter",
+    "default": "1",
+    "constraint": ". >= 1 and . <= 60",
+    "constraint_message": "Entre 1 e 60."
+   },
+   {
+    "type": "select_one",
+    "name": "agreed",
+    "label": [
+     "Foi combinado com os pais?"
+    ],
+    "required": "yes",
+    "relevant": "${what} = 'off_other_stop' or ${what} = 'off_halfway'",
+    "select_from_list_name": "yes_no"
+   },
+   {
+    "type": "select_multiple",
+    "name": "reason",
+    "label": [
+     "Porquê? (se souberes)"
+    ],
+    "relevant": "${what} = 'off_other_stop' or ${what} = 'on_other_stop'",
+    "select_from_list_name": "other_reason"
+   },
+   {
+    "type": "note",
+    "name": "agreed_note",
+    "label": [
+     "Regista também como ocorrência."
+    ],
+    "relevant": "${agreed} = 'no'"
+   },
+   {
+    "type": "end_repeat"
+   },
+   {
+    "type": "begin_repeat",
+    "name": "incidents",
+    "label": [
+     "Ocorrência"
+    ],
+    "relevant": "${has_incidents} = 'yes'",
+    "appearance": "field-list"
+   },
+   {
+    "type": "select_one",
+    "name": "kind",
+    "label": [
+     "Tipo"
+    ],
+    "required": "yes",
+    "select_from_list_name": "incident_kind"
+   },
+   {
+    "type": "select_one",
+    "name": "severity",
+    "label": [
+     "Gravidade"
+    ],
+    "required": "yes",
+    "select_from_list_name": "severity"
+   },
+   {
+    "type": "geopoint",
+    "name": "point",
+    "label": [
+     "Local (opcional, no mapa)"
+    ],
+    "appearance": "placement-map"
+   },
+   {
+    "type": "text",
+    "name": "note",
+    "label": [
+     "O que aconteceu"
+    ]
+   },
+   {
+    "type": "end_repeat"
+   },
+   {
+    "type": "text",
+    "name": "notes",
+    "label": [
+     "Notas (opcional)"
+    ]
+   }
+  ],
+  "choices": [
+   {
+    "list_name": "yes_no",
+    "name": "yes",
+    "label": [
+     "Sim"
+    ]
+   },
+   {
+    "list_name": "yes_no",
+    "name": "no",
+    "label": [
+     "Não"
+    ]
+   },
+   {
+    "list_name": "trip_status",
+    "name": "done",
+    "label": [
+     "Sim"
+    ]
+   },
+   {
+    "list_name": "trip_status",
+    "name": "cancelled",
+    "label": [
+     "Não, foi cancelada"
+    ]
+   },
+   {
+    "list_name": "cancel_reason",
+    "name": "weather",
+    "label": [
+     "Mau tempo"
+    ]
+   },
+   {
+    "list_name": "cancel_reason",
+    "name": "no_staff",
+    "label": [
+     "Faltaram maquinistas"
+    ]
+   },
+   {
+    "list_name": "cancel_reason",
+    "name": "strike",
+    "label": [
+     "Greve"
+    ]
+   },
+   {
+    "list_name": "cancel_reason",
+    "name": "holiday",
+    "label": [
+     "Feriado ou dia sem aulas"
+    ]
+   },
+   {
+    "list_name": "cancel_reason",
+    "name": "other",
+    "label": [
+     "Outro"
+    ]
+   },
+   {
+    "list_name": "weather",
+    "name": "sunny",
+    "label": [
+     "Sol"
+    ]
+   },
+   {
+    "list_name": "weather",
+    "name": "cloudy",
+    "label": [
+     "Nublado"
+    ]
+   },
+   {
+    "list_name": "weather",
+    "name": "rain",
+    "label": [
+     "Chuva"
+    ]
+   },
+   {
+    "list_name": "weather",
+    "name": "wind",
+    "label": [
+     "Vento"
+    ]
+   },
+   {
+    "list_name": "weather",
+    "name": "cold",
+    "label": [
+     "Frio"
+    ]
+   },
+   {
+    "list_name": "change_kind",
+    "name": "first_time",
+    "label": [
+     "Estreia: veio pela primeira vez"
+    ]
+   },
+   {
+    "list_name": "change_kind",
+    "name": "on_other_stop",
+    "label": [
+     "Entrou numa paragem que não é a sua"
+    ]
+   },
+   {
+    "list_name": "change_kind",
+    "name": "off_other_stop",
+    "label": [
+     "Saiu numa paragem que não é a sua"
+    ]
+   },
+   {
+    "list_name": "change_kind",
+    "name": "off_halfway",
+    "label": [
+     "Saiu a meio, a caminho da escola"
+    ]
+   },
+   {
+    "list_name": "change_kind",
+    "name": "on_halfway",
+    "label": [
+     "Entrou a meio, a caminho de casa"
+    ]
+   },
+   {
+    "list_name": "other_reason",
+    "name": "family",
+    "label": [
+     "Casa de familiares ou amigos"
+    ]
+   },
+   {
+    "list_name": "other_reason",
+    "name": "activity",
+    "label": [
+     "Atividade ou ATL"
+    ]
+   },
+   {
+    "list_name": "other_reason",
+    "name": "other",
+    "label": [
+     "Outro"
+    ]
+   },
+   {
+    "list_name": "incident_kind",
+    "name": "fall",
+    "label": [
+     "Queda"
+    ]
+   },
+   {
+    "list_name": "incident_kind",
+    "name": "mechanical",
+    "label": [
+     "Avaria"
+    ]
+   },
+   {
+    "list_name": "incident_kind",
+    "name": "car_conflict",
+    "label": [
+     "Conflito com um carro"
+    ]
+   },
+   {
+    "list_name": "incident_kind",
+    "name": "near_miss",
+    "label": [
+     "Quase-acidente"
+    ]
+   },
+   {
+    "list_name": "incident_kind",
+    "name": "delay",
+    "label": [
+     "Atraso"
+    ]
+   },
+   {
+    "list_name": "incident_kind",
+    "name": "unagreed_stop",
+    "label": [
+     "Saída numa paragem não combinada"
+    ]
+   },
+   {
+    "list_name": "incident_kind",
+    "name": "other",
+    "label": [
+     "Outra"
+    ]
+   },
+   {
+    "list_name": "severity",
+    "name": "none",
+    "label": [
+     "Sem ferimentos"
+    ]
+   },
+   {
+    "list_name": "severity",
+    "name": "minor",
+    "label": [
+     "Ferimento ligeiro"
+    ]
+   },
+   {
+    "list_name": "severity",
+    "name": "medical",
+    "label": [
+     "Precisou de assistência médica"
+    ]
+   }
+  ],
+  "settings": {
+   "form_title": "Comboio de bicicletas: viagem",
+   "form_id": "bikebus_trip",
+   "version": "2026121303"
+  },
+  "translations": [
+   null
+  ],
+  "translated": [
+   "label",
+   "hint"
+  ]
+ }
+}
