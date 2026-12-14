@@ -65,7 +65,7 @@
         <button class="btn primary" id="gateBtn" type="submit">Entrar</button>
         <div class="error" id="gateError" role="alert" hidden></div>
       </form>
-      <p class="gatedemo">Ainda não tens conta? Vê a demonstração de <button class="textbtn" type="button" data-demo="survey">inquéritos</button> ou de <button class="textbtn" type="button" data-demo="count">contagens</button>.</p>
+      <p class="gatedemo">Ainda não tens conta? Vê a demonstração de <button class="textbtn" type="button" data-demo="survey">inquéritos</button>, de <button class="textbtn" type="button" data-demo="count">contagens</button> ou de <button class="textbtn" type="button" data-demo="bikebus">comboios de bicicleta</button>.</p>
       <div class="gatelang" role="group" aria-label="Idioma"><button class="textbtn" type="button" data-lang="pt" title="Português">PT</button><button class="textbtn" type="button" data-lang="en" title="English">EN</button></div>
     </div></div>
   </div>
@@ -111,7 +111,7 @@
   </div>
 </div>
 <nav class="areas" aria-label="Secções">
-  <div class="wrap"><a class="count-data" href="#countOverview" hidden>Visão Geral</a><a class="count-data" href="#countPoints" hidden>Por ponto</a><a class="count-data" href="#countMap" hidden>Mapa</a><a class="count-data" href="#countDay" hidden>Ao longo do dia</a><a class="count-data" href="#countWho" hidden>Quem passou</a><a class="count-data" href="#countSessions" hidden>Sessões</a><a class="needs-data" href="#overview" hidden>Visão Geral</a><a class="needs-data" href="#collection" hidden>Acompanhamento da recolha</a><a class="needs-data" href="#questions" hidden>Perguntas</a><a class="needs-data" href="#members" id="membersNav" hidden>Pessoas</a><a class="needs-data" href="#crosstabs" hidden>Cruzamentos</a><a class="needs-data" href="#map" hidden>Mapa</a><a class="needs-data" href="#ai" hidden>Análise com IA</a><a class="needs-data" href="#quality" hidden>Qualidade</a><a class="needs-data" href="#copy" hidden>Cópia local</a><a class="needs-data" href="#export" hidden>Exportar</a></div>
+  <div class="wrap"><a class="count-data" href="#countOverview" hidden>Visão Geral</a><a class="count-data" href="#countPoints" hidden>Por ponto</a><a class="count-data" href="#countMap" hidden>Mapa</a><a class="count-data" href="#countDay" hidden>Ao longo do dia</a><a class="count-data" href="#countWho" hidden>Quem passou</a><a class="count-data" href="#countSessions" hidden>Sessões</a><a class="bike-data" href="#bbOverview" hidden>Visão Geral</a><a class="bike-data" href="#bbLines" hidden>Linhas</a><a class="bike-data" href="#bbStops" hidden>Paragens</a><a class="bike-data" href="#bbTrips" hidden>Viagens</a><a class="bike-data" href="#bbSafety" hidden>Segurança</a><a class="bike-data" href="#bbImpact" hidden>Impacto</a><a class="bike-data" href="#bbCheck" hidden>A verificar</a><a class="needs-data" href="#overview" hidden>Visão Geral</a><a class="needs-data" href="#collection" hidden>Acompanhamento da recolha</a><a class="needs-data" href="#questions" hidden>Perguntas</a><a class="needs-data" href="#members" id="membersNav" hidden>Pessoas</a><a class="needs-data" href="#crosstabs" hidden>Cruzamentos</a><a class="needs-data" href="#map" hidden>Mapa</a><a class="needs-data" href="#ai" hidden>Análise com IA</a><a class="needs-data" href="#quality" hidden>Qualidade</a><a class="needs-data" href="#copy" hidden>Cópia local</a><a class="needs-data" href="#export" hidden>Exportar</a></div>
 </nav>
 </div>
 
@@ -173,6 +173,53 @@
   <section class="block count-data" id="countSessions" hidden>
     <div class="shead"><div><h2>Sessões</h2><p>Cada contagem, o tempo e as notas dos contadores.</p></div><div class="auto">Calculado automaticamente</div></div>
     <div class="cstack" id="countSessionsBody"></div>
+  </section>
+
+  <!-- School bike bus projects only, in the project view: bikebus-view.js draws these in the place of the project overview. -->
+  <section class="block bike-data" id="bbOverview" hidden>
+    <div class="shead"><div><h2>Visão geral dos comboios</h2><p id="bbNote"></p></div><button class="btn" id="bbPdf" type="button" aria-haspopup="dialog">Relatório em PDF</button><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="bbOverviewBody"></div>
+  </section>
+
+  <section class="block bike-data" id="bbLines" hidden>
+    <div class="shead"><div><h2>Linhas</h2><p>Traçados, paragens e perfil de carga de cada linha.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack">
+      <div class="card">
+        <div class="chead"><div><h3>Mapa das linhas</h3><p id="bbMapNote"></p></div></div>
+        <div id="bbMapPanel" hidden>
+          <div class="mapbar"><label>Fundo <select id="bbMapBase"><option value="streets">Mapa</option><option value="satellite">Satélite (2016)</option></select></label></div>
+          <div id="bbMapCanvas"></div>
+          <p class="note bblines" id="bbMapLegend"></p>
+        </div>
+        <p class="note" id="bbMapNotice" role="status"></p>
+      </div>
+      <div class="cstack" id="bbLinesBody"></div>
+    </div>
+  </section>
+
+  <section class="block bike-data" id="bbStops" hidden>
+    <div class="shead"><div><h2>Paragens</h2><p>Onde as crianças entram e saem.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="bbStopsBody"></div>
+  </section>
+
+  <section class="block bike-data" id="bbTrips" hidden>
+    <div class="shead"><div><h2>Viagens</h2><p>Realização, evolução e pontualidade.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="bbTripsBody"></div>
+  </section>
+
+  <section class="block bike-data" id="bbSafety" hidden>
+    <div class="shead"><div><h2>Segurança</h2><p>Adultos por criança, ocorrências e saídas fora da paragem habitual.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="bbSafetyBody"></div>
+  </section>
+
+  <section class="block bike-data" id="bbImpact" hidden>
+    <div class="shead"><div><h2>Impacto</h2><p>Quilómetros, atividade física e novas crianças.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="bbImpactBody"></div>
+  </section>
+
+  <section class="block bike-data" id="bbCheck" hidden>
+    <div class="shead"><div><h2>A verificar</h2><p>Antes de usar os números.</p></div><div class="auto">Calculado automaticamente</div></div>
+    <div class="cstack" id="bbCheckBody"></div>
   </section>
 
   <section class="block needs-data" id="overview" hidden>
@@ -472,6 +519,13 @@
           <div data-tab="#countDay"><dt>As horas de mais movimento</dt><dd></dd></div>
           <div data-tab="#countWho"><dt>Zona, género e idade</dt><dd></dd></div>
           <div data-tab="#countSessions"><dt>Cada sessão de contagem</dt><dd></dd></div>
+          <div data-tab="#bbOverview"><dt>O essencial dos comboios</dt><dd></dd></div>
+          <div data-tab="#bbLines"><dt>Mapa e perfil de cada linha</dt><dd></dd></div>
+          <div data-tab="#bbStops"><dt>Quem entra em cada paragem</dt><dd></dd></div>
+          <div data-tab="#bbTrips"><dt>Calendário e pontualidade</dt><dd></dd></div>
+          <div data-tab="#bbSafety"><dt>Adultos, ocorrências e mudanças de paragem</dt><dd></dd></div>
+          <div data-tab="#bbImpact"><dt>Quilómetros e atividade física</dt><dd></dd></div>
+          <div data-tab="#bbCheck"><dt>Viagens e linhas a rever</dt><dd></dd></div>
           <div data-tab="#overview"><dt>O essencial do projeto e do inquérito</dt><dd></dd></div>
           <div data-tab="#collection"><dt>O ritmo do trabalho</dt><dd></dd></div>
           <div data-tab="#questions"><dt>Cada resposta em detalhe</dt><dd></dd></div>
@@ -552,6 +606,7 @@
       <div><dt>Percentagens</dt><dd>Sobre quem respondeu à pergunta, sem contar respostas em branco, e sempre ao lado da contagem. Com menos de 20 respostas não têm casas decimais, e uma só resposta muda-as muito. Na resposta múltipla podem somar mais de 100%.</dd></div>
       <div><dt>Recusas</dt><dd>Quando a pergunta de consentimento abre a maior parte do formulário e a resposta não o abriu, a submissão conta como recusa: fica fora do gráfico diário, da duração mediana e da escolha dos principais resultados.</dd></div>
       <div><dt>Visão geral do projeto</dt><dd>Junta os inquéritos com o mesmo código no nome, incluindo os arquivados no KoboToolbox. O estudo, os temas, os locais, as línguas e a equipa são lidos dos formulários. Participações: uma por entrevista feita, mais os participantes escritos em cada sessão; num inquérito só de mulheres, pelo nome, todas contam como mulheres. Horas de conversa: duração mediana de cada inquérito vezes o número de entrevistas ou sessões. Um local ou um nome escrito de duas maneiras conta duas vezes, exceto se só mudarem maiúsculas ou acentos. Entre inquéritos comparam-se as respostas mais dadas, sem teste estatístico.</dd></div>
+      <div><dt>Comboios de bicicleta</dt><dd>Um projeto com o formulário das linhas e o das viagens. Cada linha conta na sua versão mais recente. Viagem de criança: uma criança numa viagem. Quilómetros: pelo traçado da linha, da paragem de cada criança até à escola. Crianças por adulto: no troço mais cheio, com os maquinistas e os outros adultos da viagem. Uma viagem chega à hora até 5 minutos depois da prevista. Uma paragem a mais de 75 m do traçado fica a verificar. Dias sem registo: dias da linha, entre a primeira e a última viagem do projeto, sem viagem nem cancelamento.</dd></div>
       <div><dt>Perguntas numéricas</dt><dd>Média, mediana, desvio-padrão amostral (n&nbsp;−&nbsp;1) e quartis por interpolação linear: tipo 7 de Hyndman e Fan, o método habitual do R e do Excel.</dd></div>
       <div><dt>Pirâmide etária</dt><dd>Grupos de cinco anos, por sexo, até 80 ou mais.</dd></div>
       <div><dt>Cruzamentos</dt><dd>Teste a partir de 20 submissões com as duas respostas. Qui-quadrado de Pearson, se cumprir as condições de Cochran (nenhuma frequência esperada abaixo de 1 e, no máximo, 20% abaixo de 5). Se não, teste de permutação com 9999 repetições. Há diferença significativa quando p &lt; 0,05. Se uma das respostas for a mesma em quase todo o bairro ou aldeia (urbano ou rural, por exemplo), a permutação compara os locais e não as submissões.</dd></div>

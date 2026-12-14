@@ -1,5 +1,5 @@
 // Map of submissions. The library comes from this site, the background from OpenFreeMap or EOX
-// (never beyond zoom 14, see geo.js). Points are drawn in the browser and are never part of a
+// (never beyond zoom 14, see geo.js). Points and lines are drawn in the browser and are never part of a
 // request.
 import { el } from './charts.js';
 import { limitStyle, MAX_TILE_ZOOM } from './geo.js';
@@ -60,8 +60,15 @@ const collection = (points) => ({
   features: points.map((p, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { i, color: p.color, ...(p.radius ? { radius: p.radius } : {}) } })), // radius: count places only
 });
 
+const routes = (lines) => ({
+  type: 'FeatureCollection',
+  features: lines.map((l) => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: l.coords }, properties: { color: l.color, dashed: !!l.dashed } })),
+});
+const LINE = { 'line-join': 'round', 'line-cap': 'round' };
+
 // onNotice(text) reports a missing background; an empty text clears it.
-export async function createMap(host, { points, base, describe, onNotice }) {
+// lines: [{ coords: [[lon, lat], ...], color, dashed }], drawn under the points (the routes of bike buses).
+export async function createMap(host, { points, base, describe, onNotice, lines = [] }) {
   const { Map: GlMap, Popup, NavigationControl, LngLatBounds } = await loadLibrary();
   let current = points;
   let popup = null;
@@ -69,6 +76,7 @@ export async function createMap(host, { points, base, describe, onNotice }) {
 
   const bounds = new LngLatBounds();
   for (const p of points) bounds.extend([p.lon, p.lat]);
+  for (const l of lines) for (const c of l.coords) bounds.extend(c);
   const map = new GlMap({
     container: host, style: EMPTY, bounds, fitBoundsOptions: { padding: 48, maxZoom: 14 }, maxZoom: 17,
     attributionControl: false, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, locale: LOCALE,
@@ -79,8 +87,12 @@ export async function createMap(host, { points, base, describe, onNotice }) {
   host.append(credits);
 
   const withPoints = (style) => ({ ...style,
-    sources: { ...style.sources, submissions: { type: 'geojson', data: collection(current) } },
-    layers: [...style.layers, { id: 'submissions', type: 'circle', source: 'submissions',
+    sources: { ...style.sources, submissions: { type: 'geojson', data: collection(current) }, ...(lines.length ? { routes: { type: 'geojson', data: routes(lines) } } : {}) },
+    layers: [...style.layers, ...(lines.length ? [
+      { id: 'routes-casing', type: 'line', source: 'routes', layout: LINE, paint: { 'line-color': '#ffffff', 'line-width': 8 } },
+      { id: 'routes', type: 'line', source: 'routes', filter: ['!', ['get', 'dashed']], layout: LINE, paint: { 'line-color': ['get', 'color'], 'line-width': 4.5 } },
+      { id: 'routes-dashed', type: 'line', source: 'routes', filter: ['get', 'dashed'], layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'color'], 'line-width': 3.5, 'line-dasharray': [2, 1.5] } },
+    ] : []), { id: 'submissions', type: 'circle', source: 'submissions',
       paint: { 'circle-radius': ['coalesce', ['get', 'radius'], 6], 'circle-color': ['get', 'color'], 'circle-stroke-width': 2,
         'circle-stroke-color': ['case', ['==', ['get', 'color'], '#ffffff'], '#3a3633', '#ffffff'] } }] });
 
@@ -101,7 +113,7 @@ export async function createMap(host, { points, base, describe, onNotice }) {
     map.setStyle(withPoints(style), { diff: false });
   }
 
-  map.on('error', (e) => { if (e.sourceId && e.sourceId !== 'submissions') onNotice(tx`Parte do fundo do mapa não carregou. Os pontos mantêm a posição.`); });
+  map.on('error', (e) => { if (e.sourceId && !['submissions', 'routes'].includes(e.sourceId)) onNotice(tx`Parte do fundo do mapa não carregou. Os pontos mantêm a posição.`); });
   map.on('click', 'submissions', (e) => {
     const p = current[e.features[0].properties.i];
     const box = el('div', 'mappop');

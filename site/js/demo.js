@@ -9,6 +9,7 @@ import { $, $$, el } from './charts.js';
 import { PROVIDERS } from './ai.js';
 import { SCENARIO as SURVEYS } from './demo-data.js';
 import { SCENARIO as COUNTS } from './demo-count.js';
+import { SCENARIO as BIKES } from './demo-bikebus.js';
 import { demoReply } from './demo-replies.js';
 import { formNames, mergePull } from './merge.js';
 import { setView } from './project-view.js';
@@ -24,7 +25,7 @@ const WALK = 3200; // ms, the dot along the transect of the splash
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Every study is in the demo, as the projects of one account. The one chosen opens, with its visit.
-const SCENARIOS = { survey: SURVEYS, count: COUNTS };
+const SCENARIOS = { survey: SURVEYS, count: COUNTS, bikebus: BIKES };
 let scenario = SURVEYS;
 
 /* ---------- isolation ---------- */

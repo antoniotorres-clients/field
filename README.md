@@ -22,6 +22,9 @@ maps), with an optional AI interpretation layer. Personal proof of concept.
   of the project: what it studies, who was heard, where, the effort, and what the surveys answer on the same
   subjects. It uses fixed rules on the form texts, without AI. Opening a survey syncs its whole project; a survey
   that could not be updated is named.
+- A school bike bus project (`site/js/bikebus.js`, limits in `BIKEBUS`, drawn by `bikebus-view.js`) holds the line
+  form and the trip form of the `bici` repository. The project opens on the map of the lines, the load of each stop,
+  the calendar of trips, children per adult, incidents and kilometres cycled; `kind.js` recognises it by its fields.
 - The technical sheet, opened from the footer, says how the numbers are calculated and which standards
   and methods they follow. `tests/methods.test.mjs` checks the limits it quotes against the code.
 - The quality checks (`site/js/quality.js`, thresholds in `LIMITS`) point at submissions to review and
@@ -49,9 +52,10 @@ maps), with an optional AI interpretation layer. Personal proof of concept.
   deterrent, not security: the code is public and the check runs in the browser.
 - The page is in Portuguese or English, chosen under the login or in the settings (`site/js/i18n.js`). Texts are written in
   Portuguese, as tx`...` in the code, and `site/js/en.js` has their translations; a test fails when one is missing.
-- Under the login, two demos for visitors without an account, surveys or counts (`site/js/demo.js`): the real page with
-  two invented studies, a survey study (`demo-data.js`, with hand-written replies in the place of the AI in
-  `demo-replies.js`) and a pedestrian count (`demo-count.js`). The button chooses which one opens and its guided visit;
+- Under the login, three demos for visitors without an account, surveys, counts or school bike buses (`site/js/demo.js`):
+  the real page with three invented studies, a survey study (`demo-data.js`, with hand-written replies in the place of
+  the AI in `demo-replies.js`), a pedestrian count (`demo-count.js`) and the bike buses of two schools in Lisbon
+  (`demo-bikebus.js`, routes along real streets). The button chooses which one opens and its guided visit;
   each study is a scenario, so a new kind is one more file and one more button. The demo keeps everything in memory and
   reaches only the map backgrounds. A reload leaves it.
 - API tokens and keys are pasted into the page by the user and stay in that browser. They are never
