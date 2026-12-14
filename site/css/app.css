@@ -20,13 +20,41 @@ html[data-edition="field"] [data-only]:not([data-only~="field"]),
 html[data-edition="bici"] [data-only]:not([data-only~="bici"]) { display: none !important; }
 .muted { color: var(--ink-2); }
 
+/* ---------- antoniotorres.eu brand layer ----------
+   The same block heads the stylesheet of Field Viewer and Bici Viewer (kobo-viewer) and of Eco Viewer (eco-viewer):
+   copied, not shared, so the products stay apart. Change it in both repositories together. Each page brings its own
+   colours; the brand is the ink, the hairlines, the small tracked labels, the yellow dot and the way things arrive:
+   content rises into place, a rule draws itself, one word turns (inspired by upnorthgroup.eu). */
+:root {
+  --at-ink: #3a3633; --at-ink-2: #6f665d; --at-hair: rgba(58, 54, 51, .2);
+  --at-dot: #fff100; --at-dot-line: #e3d400;
+  --at-ease: cubic-bezier(.22, .7, .2, 1); --at-rise: 22px;
+}
+.at-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; padding: 0 28px; border-bottom: 1px solid var(--at-hair); background: inherit; font-size: 13px; color: var(--at-ink); animation: at-in .8s .6s ease-out backwards; }
+.at-sign { font-weight: 700; letter-spacing: .02em; }
+.at-sign span { font-weight: 400; color: var(--at-ink-2); }
+.at-label { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--at-ink-2); }
+.at-rule { height: 1px; background: var(--at-ink); opacity: .4; transform-origin: left; animation: at-draw 1s .2s var(--at-ease) backwards; }
+.at-turn { --at-rise: .9em; display: inline-grid; justify-items: center; overflow: hidden; }
+.at-turn > * { grid-area: 1 / 1; visibility: hidden; }
+.at-turn > .on { visibility: visible; animation: at-rise .7s var(--at-ease) backwards; }
+.at-turn > .off { visibility: visible; animation: at-leave .45s ease-in forwards; }
+@keyframes at-rise { from { opacity: 0; transform: translateY(var(--at-rise)); } }
+@keyframes at-leave { to { opacity: 0; transform: translateY(calc(var(--at-rise) * -1)); } }
+@keyframes at-draw { from { transform: scaleX(0); } }
+@keyframes at-in { from { opacity: 0; } }
+@media (max-width: 560px) { .at-bar { min-height: 46px; padding: 0 16px; font-size: 12.5px; } }
+@media (prefers-reduced-motion: reduce) { :is(.at-bar, .at-rule, .at-turn > *) { animation: none !important; } .at-turn > .off { visibility: hidden; } }
+/* ---------- end of the brand layer ---------- */
+
 /* splash and login: earthy paper with grain. 100vw keeps it still when the page's scrollbar appears behind it. */
 body.locked > :not(#gate) { display: none !important; }
 .gate {
-  --soil: #8a6a48;
-  position: fixed; inset: 0; z-index: 50; width: 100vw; display: grid; padding: 24px; overflow: hidden auto; transition: opacity .45s ease;
+  --soil: #8a6a48; --gate-link: #8a4508; /* dark enough to read on the paper */
+  position: fixed; inset: 0; z-index: 50; width: 100vw; display: grid; padding: 76px 24px 24px; overflow: hidden auto; transition: opacity .45s ease;
   background-color: #eadfce; /* the grain is in index.html: stylesheets load nothing */
 }
+html[data-edition="bici"] .gate { --soil: #5d6b78; --gate-link: #1f5487; background-color: #e1e6e8; } /* Bici Viewer: a street plan on grey-blue paper */
 .gate.out { opacity: 0; pointer-events: none; }
 /* The land appears from left to right: a window slides in while the drawing inside slides back, so the lines stay
    still. Only transforms, which run smoothly while the page starts behind. */
@@ -36,19 +64,28 @@ body.locked > :not(#gate) { display: none !important; }
 .land svg > .index { opacity: .5; stroke-width: 2.4; }
 .land svg > .transect { opacity: .8; stroke: var(--orange-dk); stroke-dasharray: 8 10; }
 .land circle { fill: var(--orange); stroke: #fff; }
+.land svg > .street { opacity: .42; }
+.land svg > .tree { opacity: .26; }
 .gatebox { position: relative; width: min(340px, 100%); margin: auto; }
-.gatename { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0; font-size: 34px; font-weight: 300; line-height: 1.3; animation: appear .7s ease-out backwards; }
-.gatename i { width: 15px; height: 15px; border-radius: 50%; background: var(--yellow); outline: 1px solid #e3d400; }
+.gatename { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 14px; font-size: 40px; font-weight: 300; line-height: 1.2; letter-spacing: -.01em; animation: at-rise .8s var(--at-ease) backwards; }
+.gatename i { width: 15px; height: 15px; border-radius: 50%; background: var(--at-dot); outline: 1px solid var(--at-dot-line); }
+.gatetag { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 14px 0 0; text-align: center; }
+.gatetag .at-label { animation: at-rise .7s .45s var(--at-ease) backwards; }
+.gatetag .at-turn { font-size: 21px; line-height: 1.35; color: var(--gate-link); }
+.gatetag .at-turn:not(.turned) > .on { animation-delay: .55s; } /* the first word follows the label in */
 .gatelogin { display: grid; grid-template-rows: 0fr; visibility: hidden; opacity: 0; }
 .gate.ask .gatelogin { grid-template-rows: 1fr; visibility: visible; opacity: 1; transition: grid-template-rows .6s .8s ease, opacity .6s 1s ease; }
 .gatelogin > div { overflow: hidden; }
-.gate .card { margin-top: 22px; border-top: 4px solid var(--gold); }
+.gate .card { margin-top: 26px; border-color: var(--at-hair); }
+.gate.ask .card { animation: at-rise .8s .95s var(--at-ease) backwards; }
+.gate label.f { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--at-ink-2); }
 .gate .in { margin-bottom: 18px; }
 .gate .btn { width: 100%; }
 .gatedemo { margin: 16px 0 4px; text-align: center; font-size: 14px; }
-.gatedemo .textbtn { min-height: 32px; font-weight: 700; color: #8a4508; }
-.gatelang { display: flex; justify-content: center; gap: 4px; margin-bottom: 4px; }
-.gatelang .textbtn { min-width: 36px; min-height: 32px; font-size: 12px; text-decoration: none; color: var(--ink-2); }
+.gate.ask .gatedemo { animation: at-rise .8s 1.1s var(--at-ease) backwards; }
+.gatedemo .textbtn { min-height: 32px; font-weight: 700; color: var(--gate-link); }
+.gatelang { display: flex; gap: 2px; }
+.gatelang .textbtn { min-width: 36px; min-height: 36px; font-size: 12px; letter-spacing: .1em; text-decoration: none; color: var(--ink-2); }
 .gatelang [aria-pressed="true"] { font-weight: 700; color: var(--ink); }
 .gate.still, .gate.still * { animation: none !important; transition: none !important; } /* the language was just changed */
 .gate.still.out { transition: opacity .2s !important; }

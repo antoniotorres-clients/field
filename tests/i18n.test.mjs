@@ -12,7 +12,7 @@ const ALL = { ...EN, ...DEMO_EN };
 
 /* ---------- the texts ---------- */
 // The same in every language.
-const NAMES = new Set(['Field Viewer', 'Bici Viewer', 'Português', 'English', 'PT', 'EN', 'ISO 8601', 'WGS 84', 'RFC 7946', 'XLSForm', 'KoboToolbox', 'GeoJSON']);
+const NAMES = new Set(['Field Viewer', 'Bici Viewer', 'antoniotorres.eu', '/field-viewer', '/bici-viewer', 'Português', 'English', 'PT', 'EN', 'ISO 8601', 'WGS 84', 'RFC 7946', 'XLSForm', 'KoboToolbox', 'GeoJSON']);
 const decode = (s) => s.replace(/&nbsp;/g, '\u00a0').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 
 function pageTexts() {
