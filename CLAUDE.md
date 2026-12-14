@@ -176,6 +176,9 @@ KoboCollect (tablet) --submits--> KoboToolbox EU API <--GET-- Worker relay <--GE
   owner decision of 2026-12-05, with an English translation since 2026-12-08, and addresses the user as "tu" since 2026-12-07, except in texts that
   reach the PDF report, which are impersonal; code, comments, docs, commits and PRs stay English), SEC-03 to
   SEC-08, GIT-01 to GIT-11, OUT-01. CLOSE-01 is the only closing block.
+- Standing exception to SEC-03 and COM-08 (owner decision of 2026-12-14): once the owner has ordered a push and a pull
+  request, Claude also merges that pull request itself (squash), after its checks pass, then reads back the merged
+  state and the GitHub Pages deploy (SEC-04). The push and the pull request still need the owner's order (GIT-03).
 
 ## What a green build does not prove
 
