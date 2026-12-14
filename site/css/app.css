@@ -86,7 +86,9 @@ html[data-edition="bici"] .gate { --gate-link: #1f5487; } /* Bici Viewer: its bl
 .gatelang { display: flex; gap: 2px; }
 .gatelang .textbtn { min-width: 36px; min-height: 36px; font-size: 12px; letter-spacing: .1em; text-decoration: none; color: var(--ink-2); }
 .gatelang [aria-pressed="true"] { font-weight: 700; color: var(--ink); }
-.gate.still, .gate.still * { animation: none !important; transition: none !important; } /* the language was just changed */
+/* The language was just changed: the splash shows at once. The words under the name turn again from the first turn,
+   else the word leaving would stay on screen. */
+.gate.still, .gate.still *:not(.at-turn.turned > *) { animation: none !important; transition: none !important; }
 .gate.still.out { transition: opacity .2s !important; }
 /* the demo (demo.js): the dot walks the transect and names the sampling points */
 .walker { position: fixed; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--yellow); outline: 1px solid #e3d400; box-shadow: 0 0 0 9px rgba(255, 241, 0, .28); }
