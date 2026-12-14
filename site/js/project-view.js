@@ -4,8 +4,9 @@ import { $, $$, el, NF } from './charts.js';
 import { projectOverview } from './project.js';
 import { part, share } from './report.js';
 import { LOCALE, tx } from './i18n.js';
+import { storageKey } from './edition.js';
 
-const VIEW = 'kc.view';
+const VIEW = storageKey('view');
 const DAY = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', timeZone: 'UTC' });
 const dayText = (d, year) => DAY.format(new Date(`${d}T00:00:00Z`)) + (year ? tx` de ${d.slice(0, 4)}` : '');
 const plural = (n, one, many) => `${NF.format(n)} ${n === 1 ? one : many}`;

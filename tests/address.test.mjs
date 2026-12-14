@@ -1,4 +1,4 @@
-// The page's public address is antoniotorres.eu/kobo-viewer/; GitHub Pages only publishes its files.
+// The page's public addresses are antoniotorres.eu/field-viewer/ and /bici-viewer/; GitHub Pages only publishes its files.
 // The small script at the top of index.html moves a visit on GitHub Pages there, once per tab.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -28,15 +28,15 @@ test('the address script comes before any stylesheet or module', () => {
   assert.ok(page.indexOf('<script id="address">') < page.indexOf('js/main.js'));
 });
 
-test('GitHub Pages moves on to antoniotorres.eu, keeping the path, query and hash', () => {
+test('GitHub Pages moves on to Field Viewer on antoniotorres.eu, keeping the path, query and hash', () => {
   assert.deepEqual(visit('https://antoniotorres-clients.github.io/kobo-viewer/').moves,
-    ['https://antoniotorres.eu/kobo-viewer/']);
+    ['https://antoniotorres.eu/field-viewer/']);
   assert.deepEqual(visit('https://antoniotorres-clients.github.io/kobo-viewer/?lang=en#tour').moves,
-    ['https://antoniotorres.eu/kobo-viewer/?lang=en#tour']);
+    ['https://antoniotorres.eu/field-viewer/?lang=en#tour']);
 });
 
 test('the public address, the Worker address and localhost stay where they are', () => {
-  for (const href of ['https://antoniotorres.eu/kobo-viewer/', 'http://localhost:8000/', 'http://127.0.0.1:5500/site/',
+  for (const href of ['https://antoniotorres.eu/field-viewer/', 'https://antoniotorres.eu/bici-viewer/', 'http://localhost:8000/', 'http://127.0.0.1:5500/site/',
     'https://kobo-viewer-site.example.workers.dev/kobo-viewer/']) {
     assert.deepEqual(visit(href).moves, [], href);
   }
@@ -53,5 +53,5 @@ test('without session storage the page stays rather than risk a loop', () => {
 });
 
 test('the share preview names the public address', () => {
-  assert.match(page, /<meta property="og:url" content="https:\/\/antoniotorres\.eu\/kobo-viewer\/">/);
+  assert.match(page, /<meta property="og:url" content="https:\/\/antoniotorres\.eu\/field-viewer\/">/);
 });

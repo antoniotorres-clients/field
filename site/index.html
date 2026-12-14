@@ -4,7 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<!-- The public address is antoniotorres.eu/kobo-viewer/ (worker/site.js serves these files there): GitHub Pages only
+<title>Field Viewer</title>
+<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- Which page this is (edition.js), from its address, before anything is drawn: Bici Viewer at /bici-viewer, Field
+     Viewer anywhere else. On localhost, ?edition=bici opens Bici Viewer. -->
+<script id="edition">
+(function (loc, doc) {
+  var local = /^(localhost|127\.0\.0\.1)$/.test(loc.hostname);
+  var bici = /^\/bici-viewer(\/|$)/.test(loc.pathname) || (local && /[?&]edition=bici(&|$)/.test(loc.search));
+  doc.documentElement.setAttribute('data-edition', bici ? 'bici' : 'field');
+  if (!bici) return;
+  doc.title = 'Bici Viewer';
+  var icons = doc.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]');
+  for (var i = 0; i < icons.length; i++) icons[i].setAttribute('href', icons[i].getAttribute('href').replace(/^(.*)(\.\w+)$/, '$1-bici$2'));
+})(location, document);
+</script>
+<!-- The public address is antoniotorres.eu/field-viewer/ (worker/site.js serves these files there): GitHub Pages only
      publishes them, so a visit to its address moves on before anything is stored there. Once per tab: if the address
      ever leads back here, the page stays instead of bouncing between the two. -->
 <script id="address">
@@ -14,25 +31,24 @@
     if (store.getItem('kc.moved')) return;
     store.setItem('kc.moved', '1');
   } catch (e) { return; }
-  loc.replace('https://antoniotorres.eu' + loc.pathname + loc.search + loc.hash);
+  loc.replace('https://antoniotorres.eu/field-viewer' + loc.pathname.replace(/^\/kobo-viewer/, '') + loc.search + loc.hash);
 })(location, sessionStorage);
 </script>
-<title>Kobo Viewer</title>
-<link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<!-- Preview shown when the address is shared (WhatsApp, Teams). The image address must be absolute; it points at
-     GitHub Pages, which serves it without the redirect above. -->
+<!-- Preview shown when the address is shared (WhatsApp, Teams), for Field Viewer: worker/site.js writes Bici Viewer's
+     from "preview" to "/preview". The image address must be absolute; it points at GitHub Pages, which serves it
+     without the redirect above. -->
+<!-- preview -->
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://antoniotorres.eu/kobo-viewer/">
-<meta property="og:title" content="Kobo Viewer">
+<meta property="og:url" content="https://antoniotorres.eu/field-viewer/">
+<meta property="og:title" content="Field Viewer">
 <meta property="og:description" content="Automatic analysis of KoboToolbox surveys">
 <meta property="og:image" content="https://antoniotorres-clients.github.io/kobo-viewer/share.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Kobo Viewer, over a contour map with a dashed line of sampling points">
+<meta property="og:image:alt" content="Field Viewer, over a contour map with a dashed line of sampling points">
 <meta name="twitter:card" content="summary_large_image">
+<!-- /preview -->
 <link rel="stylesheet" href="vendor/lato/lato.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -41,7 +57,7 @@
 <!-- The splash, on every load, with the login for who is not in yet. While the body is "locked" only this shows
      (app.css). gate.js opens it. The fields have no name, so the browser can never put them in an address.
      The landscape is invented: a transect over contour lines, with social and biological sampling points. -->
-<section class="gate" id="gate" aria-label="Kobo Viewer"
+<section class="gate" id="gate" aria-labelledby="gateName"
   style="background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .18 .7 0 0 0 -.27'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23g)'/%3E%3C/svg%3E&quot;)">
   <div class="land">
   <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -55,7 +71,7 @@
   </svg>
   </div>
   <div class="gatebox">
-    <p class="gatename"><i aria-hidden="true"></i>Kobo Viewer</p>
+    <p class="gatename" id="gateName"><i aria-hidden="true"></i><span data-only="field">Field Viewer</span><span data-only="bici">Bici Viewer</span></p>
     <div class="gatelogin"><div>
       <form class="card" id="gateForm">
         <label class="f" for="gateUser">Utilizador</label>
@@ -65,7 +81,8 @@
         <button class="btn primary" id="gateBtn" type="submit">Entrar</button>
         <div class="error" id="gateError" role="alert" hidden></div>
       </form>
-      <p class="gatedemo">Ainda não tens conta? Vê a demonstração de <button class="textbtn" type="button" data-demo="survey">inquéritos</button>, de <button class="textbtn" type="button" data-demo="count">contagens</button> ou de <button class="textbtn" type="button" data-demo="bikebus">comboios de bicicleta</button>.</p>
+      <p class="gatedemo" data-only="field">Ainda não tens conta? Vê a demonstração de <button class="textbtn" type="button" data-demo="survey">inquéritos</button> ou de <button class="textbtn" type="button" data-demo="count">contagens</button>.</p>
+      <p class="gatedemo" data-only="bici">Ainda não tens conta? <button class="textbtn" type="button" data-demo="bikebus">Vê a demonstração</button>.</p>
       <div class="gatelang" role="group" aria-label="Idioma"><button class="textbtn" type="button" data-lang="pt" title="Português">PT</button><button class="textbtn" type="button" data-lang="en" title="English">EN</button></div>
     </div></div>
   </div>
@@ -73,7 +90,7 @@
 
 <header class="top">
   <div class="wrap">
-    <div class="brand"><i aria-hidden="true"></i><div><b>Kobo Viewer</b><span>Análise automática de inquéritos do KoboToolbox</span></div></div>
+    <div class="brand"><i aria-hidden="true"></i><div data-only="field"><b>Field Viewer</b><span>Análise automática de inquéritos do KoboToolbox</span></div><div data-only="bici"><b>Bici Viewer</b><span>Análise automática de comboios de bicicleta</span></div></div>
     <div class="sync">
       <span id="syncText" aria-live="polite" hidden></span>
       <div class="syncbtns" id="syncBtns" hidden>
@@ -490,7 +507,8 @@
           <p>A conta tem de ser do servidor UE. Não partilhes o token.</p>
         </div>
         <div data-for="new" hidden>
-          <p>Os formulários, de inquéritos ou de contagens, fazem-se no KoboToolbox. Esta página analisa os dados.</p>
+          <p data-only="field">Os formulários, de inquéritos ou de contagens, fazem-se no KoboToolbox. Esta página analisa os dados.</p>
+          <p data-only="bici">Os formulários das linhas e das viagens fazem-se no KoboToolbox. Esta página analisa os dados.</p>
           <ol>
             <li><span><a href="https://eu.kobotoolbox.org/accounts/signup/" target="_blank" rel="noopener noreferrer">Cria uma conta</a> no servidor UE.</span></li>
             <li><span><a href="https://support.kobotoolbox.org/quick_start.html" target="_blank" rel="noopener noreferrer">Cria e publica um formulário</a>.</span></li>
@@ -606,7 +624,7 @@
       <div><dt>Percentagens</dt><dd>Sobre quem respondeu à pergunta, sem contar respostas em branco, e sempre ao lado da contagem. Com menos de 20 respostas não têm casas decimais, e uma só resposta muda-as muito. Na resposta múltipla podem somar mais de 100%.</dd></div>
       <div><dt>Recusas</dt><dd>Quando a pergunta de consentimento abre a maior parte do formulário e a resposta não o abriu, a submissão conta como recusa: fica fora do gráfico diário, da duração mediana e da escolha dos principais resultados.</dd></div>
       <div><dt>Visão geral do projeto</dt><dd>Junta os inquéritos com o mesmo código no nome, incluindo os arquivados no KoboToolbox. O estudo, os temas, os locais, as línguas e a equipa são lidos dos formulários. Participações: uma por entrevista feita, mais os participantes escritos em cada sessão; num inquérito só de mulheres, pelo nome, todas contam como mulheres. Horas de conversa: duração mediana de cada inquérito vezes o número de entrevistas ou sessões. Um local ou um nome escrito de duas maneiras conta duas vezes, exceto se só mudarem maiúsculas ou acentos. Entre inquéritos comparam-se as respostas mais dadas, sem teste estatístico.</dd></div>
-      <div><dt>Comboios de bicicleta</dt><dd>Um projeto com o formulário das linhas e o das viagens. Cada linha conta na sua versão mais recente. Viagem de criança: uma criança numa viagem. Quilómetros: pelo traçado da linha, da paragem de cada criança até à escola. Crianças por adulto: no troço mais cheio, com os maquinistas e os outros adultos da viagem. Uma viagem chega à hora até 5 minutos depois da prevista. Uma paragem a mais de 75 m do traçado fica a verificar. Dias sem registo: dias da linha, entre a primeira e a última viagem do projeto, sem viagem nem cancelamento.</dd></div>
+      <div data-only="bici"><dt>Comboios de bicicleta</dt><dd>Um projeto com o formulário das linhas e o das viagens. Cada linha conta na sua versão mais recente. Viagem de criança: uma criança numa viagem. Quilómetros: pelo traçado da linha, da paragem de cada criança até à escola. Crianças por adulto: no troço mais cheio, com os maquinistas e os outros adultos da viagem. Uma viagem chega à hora até 5 minutos depois da prevista. Uma paragem a mais de 75 m do traçado fica a verificar. Dias sem registo: dias da linha, entre a primeira e a última viagem do projeto, sem viagem nem cancelamento.</dd></div>
       <div><dt>Perguntas numéricas</dt><dd>Média, mediana, desvio-padrão amostral (n&nbsp;−&nbsp;1) e quartis por interpolação linear: tipo 7 de Hyndman e Fan, o método habitual do R e do Excel.</dd></div>
       <div><dt>Pirâmide etária</dt><dd>Grupos de cinco anos, por sexo, até 80 ou mais.</dd></div>
       <div><dt>Cruzamentos</dt><dd>Teste a partir de 20 submissões com as duas respostas. Qui-quadrado de Pearson, se cumprir as condições de Cochran (nenhuma frequência esperada abaixo de 1 e, no máximo, 20% abaixo de 5). Se não, teste de permutação com 9999 repetições. Há diferença significativa quando p &lt; 0,05. Se uma das respostas for a mesma em quase todo o bairro ou aldeia (urbano ou rural, por exemplo), a permutação compara os locais e não as submissões.</dd></div>

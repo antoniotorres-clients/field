@@ -1,7 +1,7 @@
-# CLAUDE.md - Kobo Viewer
+# CLAUDE.md - Field Viewer and Bici Viewer
 
-Kobo Viewer, a companion web app for KoboToolbox, built as a personal proof of concept for one field researcher
-(anthropology). KoboToolbox does form design and offline collection; this repository adds what it
+A companion web app for KoboToolbox in two editions, Field Viewer and Bici Viewer (repository `kobo-viewer`), built as a
+personal proof of concept for one field researcher (anthropology). KoboToolbox does form design and offline collection; this repository adds what it
 lacks: a redundant copy, automatic quality checks, ready-made analysis and an optional AI layer.
 
 **The bar: field data is never lost and never altered by this app.** KoboToolbox is the source of
@@ -28,7 +28,7 @@ This repository is **public**. It holds code only.
 | Hosting | GitHub Pages from `site/` via Actions | `atorresferreira/allroutes` (action versions) |
 | Runtime and tests | Node 22 | `atorresferreira/allroutes` |
 | Kobo relay | Cloudflare Worker `worker/relay.js`, pasted in the dashboard (steps in README) | |
-| Public address | Cloudflare Worker `worker/site.js` on the `antoniotorres.eu` zone, routes `/kobo-viewer` and `/kobo-viewer/*`, pasted in the dashboard (steps in README) | |
+| Public addresses | Cloudflare Worker `worker/site.js` on the `antoniotorres.eu` zone, routes `/field-viewer`, `/bici-viewer` and the old `/kobo-viewer`, each with and without `/*`, pasted in the dashboard (steps in README) | |
 | Map | MapLibre GL JS 6.21.0, unmodified npm files in `site/vendor/maplibre-gl/` | npm registry |
 | Font | Lato v25, unmodified Google Fonts files in `site/vendor/lato/`, so the page never contacts Google | Google Fonts |
 | E2E tests | `@playwright/test` (first feature, not installed yet) | `atorresferreira/allroutes` |
@@ -49,8 +49,10 @@ KoboCollect (tablet) --submits--> KoboToolbox EU API <--GET-- Worker relay <--GE
 ```
 
 - The page runs entirely in the browser. GitHub Pages only serves its files.
-- The page's address is `https://antoniotorres.eu/kobo-viewer/`: the Worker `worker/site.js` fetches each file from
-  GitHub Pages and returns it there. It only serves public files; Kobo and the AI providers are never called through it.
+- The page's addresses are `https://antoniotorres.eu/field-viewer/` and `https://antoniotorres.eu/bici-viewer/`: the
+  Worker `worker/site.js` fetches each file from GitHub Pages (`/kobo-viewer/`) and returns it there, and
+  `/kobo-viewer` moves on to `/field-viewer`. It only serves public files; Kobo and the AI providers are never called
+  through it.
 - The relay forwards read-only requests to `https://eu.kobotoolbox.org/api/v2/` and adds CORS headers
   for the published origin and localhost. It stores and logs nothing.
 - The AI APIs are called directly from the browser.
@@ -77,8 +79,18 @@ KoboCollect (tablet) --submits--> KoboToolbox EU API <--GET-- Worker relay <--GE
   the content of its surveys, and its results from fixed rules; AI text may come later. Opening a survey always
   syncs every survey of its project, so the "Sincronizar ao abrir" option is gone. Counts of different surveys are
   compared, never added, because a share of households and a number of group sessions measure different things.
-- **School bike bus projects.** Owner decision of 2026-12-14: a project whose surveys include the line form and the
-  trip form of the `bici` repository (`forms/README.md` is the contract) opens on its own seven sections, in blue:
+- **Two editions, Field Viewer and Bici Viewer.** Owner decisions of 2026-12-14, before anyone used the page: the same
+  code serves two pages that never know of each other. Field Viewer (`/field-viewer`, the former Kobo Viewer) is field
+  work in town or in nature: surveys and counts. Bici Viewer (`/bici-viewer`) is bike culture: school bike buses. Each
+  has its own name, login screen, demos, storage in the browser (Field Viewer keeps the old names, so nothing stored is
+  lost) and blue for Bici Viewer. `site/js/edition.js` holds all of it; the script `edition` in `site/index.html` reads
+  the address, and markup of one edition carries `data-only`. A project shows on one page only, by the forms of its
+  surveys: bike buses as soon as one is a line or trip form, counts when all are count forms, otherwise surveys
+  (`familyOf` in `kind.js`, `editionUids` in `projects.js`). The Kobo list has no forms, so after listing the page reads
+  each form once per version, behind a spinner, and keeps only its class; a project with a form not read yet shows on
+  neither page. A new product is a recogniser in `kind.js` and a kind in one edition; no type field in the forms.
+- **School bike bus projects.** Owner decision of 2026-12-14, shown only in Bici Viewer: a project whose surveys include
+  the line form and the trip form of the `bici` repository (`forms/README.md` is the contract) opens on its own seven sections, in blue:
   overview, lines, stops, trips, safety, impact and checks. `site/js/kind.js` recognises them by field names only;
   `bikebus.js` computes, `bikebus-view.js` draws. The survey tabs still open the usual survey analysis. Maps must
   make sense: each line is drawn as its traced route, linking its stops to the school, and a stop far from the route
@@ -95,7 +107,8 @@ KoboCollect (tablet) --submits--> KoboToolbox EU API <--GET-- Worker relay <--GE
   matches by question name, only when that name is unique, and keeps removed questions from the form
   versions stored in the browser. It never guesses and never changes the stored copy.
 - **Public address on antoniotorres.eu.** Owner decision of 2026-12-12, before anyone used the page: the browser
-  shows `antoniotorres.eu/kobo-viewer/` while the repository stays in the client organisation. The domain's DNS moved
+  shows `antoniotorres.eu/field-viewer/` and `/bici-viewer/` (since 2026-12-14; before, `/kobo-viewer/`) while the
+  repository stays in the client organisation. The domain's DNS moved
   from INWX to Cloudflare, so a Worker route can serve the GitHub Pages files there (moving the repository to the
   personal account was refused). The GitHub Pages address moves on to it once per tab (script `address` in
   `site/index.html`), and the relay allows only this origin, because the browser keeps tokens and copies per origin.

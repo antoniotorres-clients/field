@@ -2,8 +2,9 @@
 // The texts live in index.html (#tour). The dialog is modal, so the page behind it cannot be used meanwhile.
 import { $, $$ } from './charts.js';
 import { tx } from './i18n.js';
+import { storageKey } from './edition.js';
 
-const SEEN = 'kc.tour';
+const SEEN = storageKey('tour');
 // One stop per section of the card. A menu stop lights the tabs that its own rows describe.
 const STOPS = ['gear', 'projects', 'menu', 'menu', 'gear'];
 const LAST = STOPS.length - 1;

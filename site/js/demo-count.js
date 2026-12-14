@@ -122,7 +122,7 @@ export const SCENARIO = {
     // Screenshots of the Field Counter app, taken on a phone with invented data. Paths are from index.html, outside
     // the folders that the deploy renames; the size keeps the card from jumping while they load.
     { view: 'count', title: tx`Primeiro, no terreno: a app de contagem`,
-      text: tx`O primeiro passo foi no terreno. Durante três dias, três equipas contaram os peões em três pontos com a app Field Counter, de preferência num tablet, pelo ecrã maior, ou num telemóvel. Cada peão é um toque, com zona, género e idade, guardado no momento, mesmo sem rede. As sessões foram enviadas para o KoboToolbox e a recolha terminou. Segue-se o segundo passo: a análise, toda aqui no Kobo Viewer, sem configurar nada.`,
+      text: tx`O primeiro passo foi no terreno. Durante três dias, três equipas contaram os peões em três pontos com a app Field Counter, de preferência num tablet, pelo ecrã maior, ou num telemóvel. Cada peão é um toque, com zona, género e idade, guardado no momento, mesmo sem rede. As sessões foram enviadas para o KoboToolbox e a recolha terminou. Segue-se o segundo passo: a análise, toda aqui no Field Viewer, sem configurar nada.`,
       shots: [
         { src: 'img/field-counter-start.png', size: [540, 1212], caption: tx`Ecrã inicial`,
           alt: tx`Ecrã inicial da app Field Counter, com as suas três ideias: uma matriz de um toque, anular na hora e tudo guardado no aparelho.` },
