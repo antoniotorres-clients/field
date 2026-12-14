@@ -34,6 +34,7 @@ body.locked > :not(#gate) { display: none !important; }
 .land svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--soil); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; animation: still 1.6s ease-in-out backwards; }
 .land svg > path { opacity: .3; }
 .land svg > .index { opacity: .5; stroke-width: 2.4; }
+.land svg > .street { opacity: .2; } /* Bici Viewer's blocks: closed shapes read heavier than contour lines */
 .land svg > .transect { opacity: .8; stroke: var(--orange-dk); stroke-dasharray: 8 10; }
 .land circle { fill: var(--orange); stroke: #fff; }
 .gatebox { position: relative; width: min(340px, 100%); margin: auto; }
