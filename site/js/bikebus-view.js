@@ -59,7 +59,8 @@ function table(head, rows, { total, left = [], cls = '' } = {}) {
 function sentence(parts, small) {
   const li = el('li');
   const body = el('div');
-  for (const p of parts) body.append(Array.isArray(p) ? el('b', null, p[0]) : p);
+  // A short date ends in a full stop already ("6 nov."), so the sentence does not add another.
+  for (const p of parts) if (!(p === '.' && body.textContent.endsWith('.'))) body.append(Array.isArray(p) ? el('b', null, p[0]) : p);
   if (small) body.append(el('small', null, small));
   li.append(body);
   return li;
