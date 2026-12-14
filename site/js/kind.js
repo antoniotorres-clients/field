@@ -21,6 +21,21 @@ export function isCountForm(form) {
 export const isLineForm = (form) => bikeBusForm(form, BIKEBUS_FORMS.line);
 export const isTripForm = (form) => bikeBusForm(form, BIKEBUS_FORMS.trip);
 
+// The class of one form, which is all the page keeps of it to place its project before anything is synced (main.js).
+export function formClass(form) {
+  if (isLineForm(form)) return 'line';
+  if (isTripForm(form)) return 'trip';
+  return isCountForm(form) ? 'count' : 'survey';
+}
+
+// The kind of project that decides which page shows it (edition.js), from the classes of its surveys: school bike buses
+// as soon as one survey is a line or trip form (owner decision, 2026-12-14), so a project being set up never shows on
+// the other page; counts when every survey is a count form; otherwise surveys. How the project is drawn is projectKind.
+export function familyOf(classes) {
+  if (classes.some((c) => c === 'line' || c === 'trip')) return 'comboio';
+  return classes.length && classes.every((c) => c === 'count') ? 'count' : 'survey';
+}
+
 // forms: one per survey of the project, null when it has no copy in this browser yet. A project is of one kind only:
 // 'count' when every survey is a count form; 'comboio' when it has at least one line form and one trip form, other
 // surveys allowed (family surveys, hands-up counts); otherwise 'survey', mixed projects included.

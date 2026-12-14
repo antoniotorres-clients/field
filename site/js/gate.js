@@ -4,8 +4,9 @@
 import { LOGIN } from './config.js';
 import { $, $$ } from './charts.js';
 import { justChanged, tx } from './i18n.js';
+import { storageKey } from './edition.js';
 
-const KEY = 'kc.login';
+const KEY = storageKey('login');
 const SPLASH = 1900; // ms on screen for who is already in: the drawing in app.css takes about as long
 const FADE = 450; // as .gate in app.css
 const ROUNDS = 1_000_000; // slow on purpose: the result is public, and each guess should cost something

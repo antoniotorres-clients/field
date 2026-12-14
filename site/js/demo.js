@@ -17,6 +17,7 @@ import { claim, fingerprint } from './projects.js';
 import * as db from './store.js';
 import { drawFlight } from './tour.js';
 import { tx } from './i18n.js';
+import { EDITION, storageKey } from './edition.js';
 
 const CONTACT = ['hello', 'antoniotorres.eu'].join('@'); // joined here, so that simple address collectors miss it
 const RELAY = 'https://demo.invalid'; // a name that can never exist
@@ -24,9 +25,11 @@ const MAPS = ['https://tiles.openfreemap.org', 'https://tiles.maps.eox.at']; // 
 const WALK = 3200; // ms, the dot along the transect of the splash
 const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Every study is in the demo, as the projects of one account. The one chosen opens, with its visit.
-const SCENARIOS = { survey: SURVEYS, count: COUNTS, bikebus: BIKES };
-let scenario = SURVEYS;
+// The studies of this edition (edition.js) are in the demo, as the projects of one account. The one chosen opens, with
+// its visit.
+const SCENARIOS = Object.fromEntries(Object.entries({ survey: SURVEYS, count: COUNTS, bikebus: BIKES }).filter(([kind]) => EDITION.demos.includes(kind)));
+const FIRST = SCENARIOS[EDITION.demos[0]];
+let scenario = FIRST;
 
 /* ---------- isolation ---------- */
 function memoryStorage() {
@@ -98,8 +101,8 @@ export function isolate(surveys) {
 }
 
 /* ---------- opening ---------- */
-export async function prepareDemo(kind = 'survey') {
-  scenario = SCENARIOS[kind] ?? SURVEYS;
+export async function prepareDemo(kind = EDITION.demos[0]) {
+  scenario = SCENARIOS[kind] ?? FIRST;
   const studies = Object.values(SCENARIOS).map((s) => ({ s, surveys: s.surveys() }));
   const surveys = studies.flatMap((x) => x.surveys);
   isolate(surveys);
@@ -110,11 +113,11 @@ export async function prepareDemo(kind = 'survey') {
     await db.addSync({ assetUid: asset.uid, syncedAt, counts, kobo: pulled.length });
   }
   // As a researcher who comes back to the page: connected, with the project open. The newest answers arrive now.
-  localStorage.setItem('kc.relay', RELAY);
-  localStorage.setItem('kc.token', 'demo');
-  localStorage.setItem('kc.owner', JSON.stringify(claim({}, surveys.map(({ asset }) => asset.uid), await fingerprint('demo')))); // the copies are this token's
-  localStorage.setItem('kc.ai.anthropic', 'demo');
-  localStorage.setItem('kc.project', scenario.open);
+  localStorage.setItem(storageKey('relay'), RELAY);
+  localStorage.setItem(storageKey('token'), 'demo');
+  localStorage.setItem(storageKey('owner'), JSON.stringify(claim({}, surveys.map(({ asset }) => asset.uid), await fingerprint('demo')))); // the copies are this token's
+  localStorage.setItem(storageKey('ai.anthropic'), 'demo');
+  localStorage.setItem(storageKey('project'), scenario.open);
   setView('project');
   PROVIDERS.anthropic.label = tx`um exemplo já escrito, sem IA`; // "Feita a ... por"
   document.body.classList.add('demo');
@@ -125,7 +128,7 @@ export async function prepareDemo(kind = 'survey') {
 function contact(text) {
   const line = el('p', 'democontact', `${text} `);
   const link = el('a', null, CONTACT);
-  link.href = `mailto:${CONTACT}?subject=${encodeURIComponent('Kobo Viewer')}`;
+  link.href = `mailto:${CONTACT}?subject=${encodeURIComponent(EDITION.name)}`;
   line.append(link);
   return line;
 }

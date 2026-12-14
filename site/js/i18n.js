@@ -3,9 +3,10 @@
 // one more button in index.html. tests/i18n.test.mjs fails when a text has no translation.
 // The language is fixed while the page is open: changing it reloads the page.
 import { EN } from './en.js';
+import { EDITION, storageKey } from './edition.js';
 
-const KEY = 'kc.lang';
-const CHANGED = 'kc.lang.changed';
+const KEY = storageKey('lang');
+const CHANGED = storageKey('lang.changed');
 // csv: what Excel expects between columns and in decimals, in a computer of that language.
 const LANGUAGES = {
   pt: { locale: 'pt-PT', csv: [';', ','] },
@@ -18,7 +19,7 @@ const safe = (fn) => { try { return fn(); } catch { return null; } };
 function current() {
   const saved = safe(() => localStorage.getItem(KEY));
   if (Object.hasOwn(LANGUAGES, saved ?? '')) return saved;
-  if (typeof document === 'undefined' || safe(() => Object.keys(localStorage).some((k) => k.startsWith('kc.')))) return 'pt';
+  if (typeof document === 'undefined' || safe(() => Object.keys(localStorage).some((k) => k.startsWith(EDITION.prefix)))) return 'pt';
   const wanted = String(navigator.language).slice(0, 2).toLowerCase();
   return Object.hasOwn(LANGUAGES, wanted) ? wanted : 'en';
 }

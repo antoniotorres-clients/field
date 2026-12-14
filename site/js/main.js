@@ -22,16 +22,17 @@ import { workbook } from './xlsx.js';
 import { enter, leave } from './gate.js';
 import { initTour, startTour, tourSeen } from './tour.js';
 import * as db from './store.js';
-import { claim, classifySurveys, fingerprint, isFirstSync, knownStates, koboState, lastArrival, ownedBy, ownedLocal, projectMembers, surveyTitle } from './projects.js';
+import { claim, classifySurveys, editionUids, fingerprint, isFirstSync, knownStates, koboState, lastArrival, ownedBy, ownedLocal, projectMembers, surveyTitle } from './projects.js';
 import { drawProject, initProjectView, setView, showView } from './project-view.js';
 import { initProjectList, showSurveys, showListLoading, markOpen, readySearch } from './project-list.js';
 import { $, $$, el, NF, NF1, hbars, columns, pyramid, tableToggle, toast, initTooltip } from './charts.js';
 import { LOCALE, translatePage, tx } from './i18n.js';
-import { isCountForm, isLineForm, isTripForm, projectKind } from './kind.js';
+import { formClass, isCountForm, isLineForm, isTripForm, projectKind } from './kind.js';
 import { countHero, countScope, drawCounts } from './count-view.js';
 import { bikeBusHero, drawBikeBus } from './bikebus-view.js';
+import { EDITION, EDITION_ID, storageKey } from './edition.js';
 
-const KEYS = { relay: 'kc.relay', token: 'kc.token', project: 'kc.project', known: 'kc.known', owner: 'kc.owner' };
+const KEYS = Object.fromEntries(['relay', 'token', 'project', 'known', 'owner', 'classes'].map((k) => [k, storageKey(k)]));
 const state = { uid: null, form: null, present: [], unknown: 0, records: [], syncs: [], names: new Set(), remote: null, people: [], busy: false, kind: 'survey' };
 
 /* ---------- settings: token stays in this browser only ---------- */
@@ -68,6 +69,59 @@ async function ownLocal() {
 }
 const isOwn = async (uid) => ownedBy(getOwners(), uid, await currentFp());
 let listedFor = null; // the token whose Kobo list is in state.remote
+
+/* ---------- which surveys this page shows (edition.js) ---------- */
+// A project shows on one page only, by the forms of its surveys (kind.js). The Kobo list carries no form, so each one
+// is read once per version, before the list shows, and only its class is kept. Local copies already hold their form.
+const versionOf = (asset) => asset?.version_id || asset?.deployed_version_id || ''; // as store.js; none: read every time
+const classes = safe(() => JSON.parse(localStorage.getItem(KEYS.classes) || '{}'), {}) || {}; // uid: [version, class]
+let shown = new Set(); // the uids of this page, from placeSurveys
+const isShown = (item) => shown.has(item.uid);
+
+// Reads the forms of the listed surveys that have no class for their version yet, a few at a time. Returns how many
+// could not be read: their projects stay out of the list until the next time. onStep(done, total) while it reads.
+async function classify(kc, listed, local, onStep) {
+  const copies = new Map(local.map((l) => [l.uid, l.asset]));
+  const known = (a) => !!versionOf(a) && classes[a.uid]?.[0] === versionOf(a);
+  for (const a of listed) {
+    const copy = copies.get(a.uid);
+    if (!known(a) && copy && versionOf(copy) === versionOf(a)) classes[a.uid] = [versionOf(a), formClass(parseForm(copy))];
+  }
+  const missing = listed.filter((a) => !known(a));
+  const total = missing.length;
+  let done = 0;
+  let failed = 0;
+  const worker = async () => {
+    for (let a = missing.pop(); a; a = missing.pop()) {
+      try {
+        const asset = await kc.getAsset(a.uid);
+        classes[a.uid] = [versionOf(a), formClass(parseForm(asset))];
+      } catch { failed++; }
+      onStep(++done, total);
+    }
+  };
+  if (total) {
+    onStep(0, total);
+    await Promise.all(Array.from({ length: 4 }, worker));
+  }
+  const keep = new Set([...listed, ...local].map((i) => i.uid));
+  for (const uid of Object.keys(classes)) if (!keep.has(uid)) delete classes[uid];
+  safe(() => localStorage.setItem(KEYS.classes, JSON.stringify(classes)));
+  return failed;
+}
+
+// Which surveys this page shows, from the Kobo list (when read) and this token's local copies.
+function placeSurveys(local) {
+  for (const l of local) if (!classes[l.uid]) classes[l.uid] = [versionOf(l.asset), formClass(parseForm(l.asset))];
+  shown = editionUids([...(state.remote ?? []), ...local], (uid) => classes[uid]?.[1], EDITION.kinds);
+}
+
+// While the forms are read: a spinner in the list, and in the corner card after a click on "Ligar".
+function showReading(done, total) {
+  const text = tx`A ler os projetos do KoboToolbox (${NF.format(done)} de ${NF.format(total)})`;
+  showListLoading(text);
+  if (!$('#loading').hidden) showLoading(text, '', total ? done / total : 0);
+}
 
 // After the token is removed or replaced: the open survey closes if the new token does not see it. Nothing is deleted.
 function closeSurvey() {
@@ -120,14 +174,18 @@ async function renderList() {
   if (state.uid && !(await isOwn(state.uid))) closeSurvey();
   try {
     local = await ownLocal();
+    placeSurveys(local);
+    if (state.uid && !state.busy && [...(state.remote ?? []), ...local].some((i) => i.uid === state.uid) && !shown.has(state.uid)) closeSurvey(); // of the other page
+    local = local.filter(isShown);
     $('#connectBtn').textContent = local.length ? tx`Ligar` : tx`Ligar e sincronizar`; // see firstSync
     const counts = await Promise.all(local.map(async (l) => (await db.getSyncs(l.uid)).at(-1)?.kobo ?? db.countRecords(l.uid))); // as in the open survey
     local = local.map((l, i) => ({ ...l, count: counts[i], countForm: isCountForm(parseForm(l.asset)) }));
   } catch (e) { toast(e.message); }
   const before = getKnown()[state.uid];
-  if (state.remote) safe(() => localStorage.setItem(KEYS.known, JSON.stringify(knownStates(state.remote, local, getKnown()))));
+  const remote = state.remote && state.remote.filter(isShown);
+  if (remote) safe(() => localStorage.setItem(KEYS.known, JSON.stringify(knownStates(remote, local, getKnown()))));
   if (state.form && getKnown()[state.uid] !== before) render(); // the open survey was archived or deleted in Kobo
-  surveys = classifySurveys(state.remote, local, getKnown());
+  surveys = classifySurveys(remote, local, getKnown());
   showSurveys(surveys, { connected: !!state.remote, open: state.uid });
   renderScope();
   renderProject();
@@ -392,8 +450,11 @@ async function connect(e) {
   let connected = false;
   connecting = true;
   try {
-    const listed = await client().listAssets();
+    const kc = client();
+    const listed = await kc.listAssets();
     if (getToken() === token) await claimSurveys(token, listed);
+    const failed = getToken() === token ? await classify(kc, listed, await ownLocal(), showReading) : 0;
+    if (failed) toast(tx`Não foi possível ler todos os formulários do KoboToolbox. Os projetos que faltam aparecem quando voltares a ligar.`);
     if (getToken() === token) { // unless it was removed or replaced meanwhile
       state.remote = listed;
       listedFor = token;
@@ -415,9 +476,9 @@ async function connect(e) {
 // Connecting an account for the first time brings its answers too, and opens the survey when there is only one.
 async function firstSync() {
   const local = await ownLocal().catch(() => null);
-  if (!local || !state.remote || state.busy || !isFirstSync(state.remote.filter(syncable), local)) return;
+  if (!local || !state.remote || state.busy || !isFirstSync(state.remote.filter(syncable).filter(isShown), local.filter(isShown))) return;
   await syncAll();
-  const active = (state.remote || []).filter((a) => koboState(a) === 'deployed');
+  const active = (state.remote || []).filter((a) => koboState(a) === 'deployed').filter(isShown);
   if (active.length === 1 && !state.uid) await chooseSurvey(active[0].uid);
 }
 
@@ -549,9 +610,13 @@ async function syncAll() {
     const listed = await kc.listAssets();
     if (getToken() !== kc.token) return; // the token was removed or replaced meanwhile
     await claimSurveys(kc.token, listed);
+    const local = await ownLocal();
+    await classify(kc, listed, local, showReading);
+    if (getToken() !== kc.token) return;
     state.remote = listed;
     listedFor = kc.token;
-    const targets = state.remote.filter(syncable);
+    placeSurveys(local);
+    const targets = state.remote.filter(syncable).filter(isShown); // only this page's: the other page keeps its own copies
     if (!targets.length) { toast(tx`Não há inquéritos publicados para sincronizar.`); return; }
     queue = targets;
     for (let i = 1; queue.length; i++) {
@@ -1332,7 +1397,7 @@ function download(name, content, type = 'application/json') {
   const [, part, ext] = /^(.*)\.(\w+)$/.exec(name);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([content], { type }));
-  a.download = `kobo-viewer_${state.uid}_${part ? `${part}_` : ''}${stamp}.${ext}`;
+  a.download = `${EDITION.file}_${state.uid}_${part ? `${part}_` : ''}${stamp}.${ext}`;
   document.body.append(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
@@ -1449,9 +1514,13 @@ function start(splashGone) {
 
 // The survey open at the last visit comes back only for the token that sees it.
 async function openLast(last, splashGone) {
-  if (last && (await isOwn(last))) return openSurvey(last, true);
+  const local = last && (await isOwn(last)) ? await ownLocal().catch(() => []) : null;
+  if (local) placeSurveys(local);
+  if (local && (shown.has(last) || !local.some((l) => l.uid === last))) return openSurvey(last, true); // without a copy, renderList decides
   if (last) safe(() => localStorage.removeItem(KEYS.project));
   welcome(splashGone);
 }
+// The markup of the other edition leaves the page (app.css hides it until now), so that nothing can read it.
+for (const n of $$('[data-only]')) if (!n.dataset.only.split(' ').includes(EDITION_ID)) n.remove();
 translatePage();
 enter(start);

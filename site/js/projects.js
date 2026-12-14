@@ -6,6 +6,7 @@
 // archived, deleted and draft surveys go to a collapsed group. A local copy is never hidden
 // because of its state: it only moves to the collapsed group.
 import { words } from './analysis.js';
+import { familyOf } from './kind.js';
 
 /* ---------- the project, read from the survey's name in Kobo ---------- */
 // "T25012 Menongue - Agregado familiar": the code is a T and at least three digits, because T0, T1 and T2 are
@@ -122,6 +123,25 @@ export function projectMembers({ active, other }, key) {
 export function isCountProject(surveys, key) {
   const members = projectMembers(surveys, key);
   return members.length > 0 && members.every((s) => s.countForm);
+}
+
+/* ---------- which page shows a survey (edition.js) ---------- */
+// The uids that a page with these kinds shows. items: { uid, name }, from the Kobo list and the local copies;
+// classOf(uid): the class of its form (kind.js), undefined while unknown. A survey goes with its project, and a project
+// with a form not read yet shows on no page until it is read, so it never appears on the wrong one.
+export function editionUids(items, classOf, kinds) {
+  const groups = new Map();
+  for (const it of items) {
+    const key = readName(String(it.name || it.uid))?.key ?? `\u0000${it.uid}`; // without a code, a survey is its own project
+    if (!groups.has(key)) groups.set(key, new Set());
+    groups.get(key).add(it.uid);
+  }
+  const out = new Set();
+  for (const uids of groups.values()) {
+    const classes = [...uids].map(classOf);
+    if (classes.every(Boolean) && kinds.includes(familyOf(classes))) for (const uid of uids) out.add(uid);
+  }
+  return out;
 }
 
 // A first connection: the account has surveys to sync and this browser has no copy of any of them.

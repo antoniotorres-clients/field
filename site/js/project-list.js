@@ -108,9 +108,13 @@ export function showSurveys(surveys, { connected, open }) {
   draw();
 }
 
-export function showListLoading() {
+// With a spinner, until the list knows which projects are of this page (main.js).
+export function showListLoading(text = tx`A carregar projetos…`) {
   $('#pconnect').hidden = true;
-  $('#activeList').replaceChildren(el('p', 'muted', tx`A carregar projetos…`));
+  const line = el('p', 'muted loadingline', text);
+  line.setAttribute('role', 'status');
+  line.prepend(el('i', 'spinner'));
+  $('#activeList').replaceChildren(line);
 }
 
 // project: the key of the open project.

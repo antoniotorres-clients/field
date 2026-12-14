@@ -1,4 +1,4 @@
-/* Kobo Viewer. Visual system taken from the approved demo:
+/* Field Viewer and Bici Viewer (edition.js). Visual system taken from the approved demo:
    Lato, warm whites and beiges, orange for data and headings, yellow accent, square cards. */
 :root {
   --orange: #de791c; --orange-dk: #b35c0f; --gold: #e7a614; --yellow: #fff100; --yellow-2: #fff2ad; --yellow-3: #fffcee;
@@ -15,6 +15,9 @@ body { margin: 0; font-family: Lato, "Segoe UI", Helvetica, Arial, sans-serif; c
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid #2a6fb0; outline-offset: 2px; }
 [hidden] { display: none !important; }
+/* Markup of one edition only (edition.js): the script "edition" in index.html names the edition before anything shows. */
+html[data-edition="field"] [data-only]:not([data-only~="field"]),
+html[data-edition="bici"] [data-only]:not([data-only~="bici"]) { display: none !important; }
 .muted { color: var(--ink-2); }
 
 /* splash and login: earthy paper with grain. 100vw keeps it still when the page's scrollbar appears behind it. */
@@ -371,6 +374,9 @@ dl.stats dd { margin: 2px 0 0; font-size: 22px; font-weight: 700; font-variant-n
 .progress::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--orange); animation: working 1.4s ease-in-out infinite alternate; }
 .progress span { color: var(--ink-2); font-variant-numeric: tabular-nums; }
 @keyframes working { to { opacity: .25; } }
+.loadingline { display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+.spinner { width: 16px; height: 16px; flex: none; border: 2px solid var(--line); border-top-color: var(--orange); border-radius: 50%; animation: turn .9s linear infinite; }
+@keyframes turn { to { transform: rotate(1turn); } }
 .report { margin-top: 24px; line-height: 1.6; }
 .report p { margin: 0 0 10px; }
 .report .headline { font-size: 23px; line-height: 1.35; margin-bottom: 12px; }
@@ -696,10 +702,10 @@ body:not([data-view="project"][data-kind="comboio"]) .bike-data { display: none 
 body[data-view="project"][data-kind="comboio"]:not(.touring) :is(#overview, nav.areas a[href="#overview"]) { display: none !important; }
 body[data-view="project"][data-kind="comboio"] main > section.block.bike-data:not([hidden]) { display: block !important; }
 body[data-view="project"][data-kind="comboio"] nav.areas a.bike-data:not([hidden]) { display: block !important; }
-body[data-kind="comboio"] { --orange: #2a6fb0; --orange-dk: #1f5487; --gold: #9cc3e6; }
-body[data-kind="comboio"] [stroke="#de791c"] { stroke: var(--orange); }
-body[data-kind="comboio"] [fill="#de791c"] { fill: var(--orange); }
-body[data-kind="comboio"] [stroke="#e7a614"] { stroke: var(--gold); }
+body[data-kind="comboio"], html[data-edition="bici"] body { --orange: #2a6fb0; --orange-dk: #1f5487; --gold: #9cc3e6; } /* Bici Viewer: blue throughout */
+body[data-kind="comboio"] [stroke="#de791c"], html[data-edition="bici"] [stroke="#de791c"] { stroke: var(--orange); }
+body[data-kind="comboio"] [fill="#de791c"], html[data-edition="bici"] [fill="#de791c"] { fill: var(--orange); }
+body[data-kind="comboio"] [stroke="#e7a614"], html[data-edition="bici"] [stroke="#e7a614"] { stroke: var(--gold); }
 #bbPdf { margin-left: auto; }
 #bbMapCanvas { position: relative; height: 460px; background: var(--beige-2); }
 #bbMapNotice:empty { display: none; }

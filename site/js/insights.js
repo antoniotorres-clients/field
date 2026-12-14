@@ -8,14 +8,15 @@ import { fingerprint, projectContext, readReport, reportStep, REPORT_CRITERIA, R
 import { nextShown, sentLink, showNext } from './sent.js';
 import { initOpenAnswers, openRequest, renderOpenAnswers } from './open-answers.js';
 import { LOCALE, tx } from './i18n.js';
+import { storageKey } from './edition.js';
 
 const view = { uid: null, form: null, subs: [], busy: false };
 const safe = (fn, fallback = null) => { try { return fn(); } catch { return fallback; } };
 
 /* ---------- kept in this browser: provider, API keys, cost, the researcher's question and results ---------- */
-const PROVIDER = 'kc.provider';
-const SPENT = 'kc.spent';
-const keyName = (provider) => `kc.ai.${provider}`;
+const PROVIDER = storageKey('provider');
+const SPENT = storageKey('spent');
+const keyName = (provider) => storageKey(`ai.${provider}`);
 const getKey = (provider) => safe(() => sessionStorage.getItem(keyName(provider))) || safe(() => localStorage.getItem(keyName(provider))) || '';
 const getSaved = (name) => safe(() => JSON.parse(localStorage.getItem(name)));
 function save(name, value) {
@@ -23,9 +24,9 @@ function save(name, value) {
 }
 const results = new Map(); // shown even when the browser has no space to keep them
 const getResult = (name) => results.get(name) ?? getSaved(name);
-const reportName = (uid) => `kc.report.${uid}`;
-const focusName = (uid) => `kc.focus.${uid}`;
-const timeName = (provider, button) => `kc.time.${provider}.${button.id}`; // how long the last analysis took, in ms
+const reportName = (uid) => storageKey(`report.${uid}`);
+const focusName = (uid) => storageKey(`focus.${uid}`);
+const timeName = (provider, button) => storageKey(`time.${provider}.${button.id}`); // how long the last analysis took, in ms
 
 function showKey() {
   const name = $('#aiProvider').value;

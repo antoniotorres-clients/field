@@ -2,6 +2,7 @@
 // The connection form is wired in main.js, and the AI provider in insights.js.
 import { $, NF, toast } from './charts.js';
 import { tx } from './i18n.js';
+import { storageKey } from './edition.js';
 
 const safe = (fn, fallback = null) => { try { return fn(); } catch { return fallback; } };
 
@@ -41,7 +42,7 @@ async function protect() {
 
 export function initSettings({ presentationChanged }) {
   for (const [name, box] of Object.entries(OPTIONS)) {
-    const key = `kc.opt.${name}`;
+    const key = storageKey(`opt.${name}`);
     $(box).checked = safe(() => localStorage.getItem(key)) === '1';
     $(box).addEventListener('change', (e) => safe(() => (e.target.checked ? localStorage.setItem(key, '1') : localStorage.removeItem(key))));
   }

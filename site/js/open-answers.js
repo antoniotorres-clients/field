@@ -6,13 +6,14 @@ import { fingerprint, projectContext, share } from './report.js';
 import { sentLink } from './sent.js';
 import { groupedAnswers, openQuestions, readThemes, themesInput, themesStep, THEMES_CRITERIA, THEMES_SCHEMA, THEMES_TASK } from './themes.js';
 import { tx } from './i18n.js';
+import { storageKey } from './edition.js';
 
 const QUOTES = 3;
 let tools = null;
 let current = { uid: null, form: null, subs: [], list: [] };
 
 const chosen = () => current.list.find((o) => o.question.path === $('#openQuestion').value) ?? null;
-const resultName = (question) => `kc.answers.${current.uid}.${question.path}`;
+const resultName = (question) => storageKey(`answers.${current.uid}.${question.path}`);
 const requestFor = (question, answers) => ({ task: THEMES_TASK, criteria: THEMES_CRITERIA, schema: THEMES_SCHEMA,
   input: themesInput(question, answers, projectContext(current.form, $('#aiFocus').value)) });
 
