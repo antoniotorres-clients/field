@@ -139,7 +139,7 @@ the AI providers are called by the browser directly, never through it. It needs 
 Cloudflare, with the site's records proxied.
 
 1. In the Cloudflare dashboard: Workers & Pages, Create, Create Worker. Name it, for example,
-   `field-site`, and deploy the starter.
+   `kobo-viewer-site`, and deploy the starter.
 2. Edit code, replace everything with the contents of `worker/site.js`, Deploy.
 3. In the Worker's settings, leave Workers Logs and Logpush off.
 4. In the `antoniotorres.eu` zone: Workers Routes, Add route, once for each of these, with this Worker:
