@@ -1,4 +1,4 @@
-// The page's public addresses are antoniotorres.eu/field/ and /bici/; GitHub Pages only publishes its files.
+// The page's public address is antoniotorres.eu/field/; GitHub Pages only publishes its files.
 // The small script at the top of index.html moves a visit on GitHub Pages there, once per tab.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -38,7 +38,7 @@ test('GitHub Pages moves on to Field on antoniotorres.eu, keeping the path, quer
 });
 
 test('the public address, the Worker address and localhost stay where they are', () => {
-  for (const href of ['https://antoniotorres.eu/field/', 'https://antoniotorres.eu/bici/', 'https://antoniotorres.eu/field-viewer/', 'http://localhost:8000/', 'http://127.0.0.1:5500/site/',
+  for (const href of ['https://antoniotorres.eu/field/', 'https://antoniotorres.eu/field-viewer/', 'http://localhost:8000/', 'http://127.0.0.1:5500/site/',
     'https://kobo-viewer-site.example.workers.dev/kobo-viewer/']) {
     assert.deepEqual(visit(href).moves, [], href);
   }

@@ -8,18 +8,10 @@
 <link rel="icon" href="favicon.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<!-- Which page this is (edition.js), from its address, before anything is drawn: Bici at /bici (and at its old address
-     /bici-viewer, until the Worker moves it on), Field anywhere else. On localhost, ?edition=bici opens Bici. -->
+<!-- Which page this is (edition.js), before anything is drawn. This repository publishes Field only, at every address;
+     Bici has its own repository (antoniotorres-clients/bici). -->
 <script id="edition">
-(function (loc, doc) {
-  var local = /^(localhost|127\.0\.0\.1)$/.test(loc.hostname);
-  var bici = /^\/bici(-viewer)?(\/|$)/.test(loc.pathname) || (local && /[?&]edition=bici(&|$)/.test(loc.search));
-  doc.documentElement.setAttribute('data-edition', bici ? 'bici' : 'field');
-  if (!bici) return;
-  doc.title = 'Bici';
-  var icons = doc.querySelectorAll('link[rel~="icon"], link[rel="apple-touch-icon"]');
-  for (var i = 0; i < icons.length; i++) icons[i].setAttribute('href', icons[i].getAttribute('href').replace(/^(.*)(\.\w+)$/, '$1-bici$2'));
-})(location, document);
+document.documentElement.setAttribute('data-edition', 'field');
 </script>
 <!-- The public address is antoniotorres.eu/field/ (worker/site.js serves these files there): GitHub Pages only
      publishes them, at /kobo-viewer/ and, once the repository is renamed, /field/, so a visit to its address moves on
@@ -35,10 +27,8 @@
   loc.replace('https://antoniotorres.eu/field' + loc.pathname.replace(/^\/(kobo-viewer|field)(?=\/|$)/, '') + loc.search + loc.hash);
 })(location, sessionStorage);
 </script>
-<!-- Preview shown when the address is shared (WhatsApp, Teams), for Field: worker/site.js writes Bici's from "preview"
-     to "/preview". The image address must be absolute; it is the public one, which keeps working when the repository is
-     renamed. -->
-<!-- preview -->
+<!-- Preview shown when the address is shared (WhatsApp, Teams). The image address must be absolute; it is the public
+     one, which keeps working when the repository is renamed. -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://antoniotorres.eu/field/">
 <meta property="og:title" content="Field">
@@ -49,7 +39,6 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Field, over a contour map with a dashed line of sampling points">
 <meta name="twitter:card" content="summary_large_image">
-<!-- /preview -->
 <link rel="stylesheet" href="vendor/lato/lato.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
@@ -57,13 +46,12 @@
 
 <!-- The splash, on every load, with the login for who is not in yet. While the body is "locked" only this shows
      (app.css). gate.js opens it. The fields have no name, so the browser can never put them in an address.
-     Each page has its own invented drawing, shown by data-only: Field a transect over contour lines, with social
-     and biological sampling points; Bici a bike bus line through a street plan, from home to school. demo.js walks
+     Its invented drawing is a transect over contour lines, with social and biological sampling points. demo.js walks
      the drawing of the page: its .transect, and its stops (g) from left to right. The bar on top, the rule and the label
      under the name are the antoniotorres.eu brand layer (app.css). -->
 <section class="gate" id="gate" aria-labelledby="gateName"
   style="background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .18 .7 0 0 0 -.27'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23g)'/%3E%3C/svg%3E&quot;)">
-  <div class="at-bar"><span class="at-sign">antoniotorres.eu<span data-only="field">/field</span><span data-only="bici">/bici</span></span>
+  <div class="at-bar"><span class="at-sign">antoniotorres.eu<span data-only="field">/field</span></span>
     <div class="gatelang" role="group" aria-label="Idioma"><button class="textbtn" type="button" data-lang="pt" title="Português">PT</button><button class="textbtn" type="button" data-lang="en" title="English">EN</button></div>
   </div>
   <div class="land" data-only="field">
@@ -77,22 +65,11 @@
     <g transform="translate(1350 690)"><circle r="6"/><path d="M0 56V16M0 44L-16 24M0 44L16 24"/></g>
   </svg>
   </div>
-  <div class="land" data-only="bici">
-  <svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <path class="street" transform="rotate(-10 800 500)" d="M-20 -390h100a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM120 -390h260a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-260a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM-20 -260h100a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM120 -260h130a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM290 -260h292a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-292a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM638 -260h102a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-102a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM780 -260h80a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM900 -260h290a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-290a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM-210 -100h290a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-290a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM120 -100h130a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM290 -100h90a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM420 -100h320a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-320a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM780 -100h80a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM900 -100h150a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1090 -100h270a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1400 -100h90a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1530 -100h170a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-170a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1740 -100h230a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-230a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM-210 10h150a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM-20 10h270a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM290 10h90a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM420 10h162a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-162a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM638 10h222a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-222a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM900 10h150a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1090 10h100a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1230 10h260a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-260a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1530 10h170a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-170a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1740 10h110a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-110a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM-210 160h150a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM-20 160h100a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM120 160h260a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-260a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM420 160h162a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-162a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM638 160h102a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-102a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM780 160h270a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1090 160h100a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1230 160h130a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1400 160h300a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-300a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1740 160h110a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-110a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM-330 285h270a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM-20 285h100a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM120 285h130a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM290 285h292a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-292a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM638 285h102a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-102a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM780 285h80a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM900 285h290a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-290a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM1230 285h130a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM1400 285h90a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM1530 285h320a10 10 0 0 1 10 10v82a10 10 0 0 1-10 10h-320a10 10 0 0 1-10-10v-82a10 10 0 0 1 10-10zM-210 423h290a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-290a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM120 423h130a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM290 423h90a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM420 423h320a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-320a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM780 423h80a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM900 423h150a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM1090 423h270a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM1400 423h90a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM1530 423h170a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-170a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM1740 423h230a10 10 0 0 1 10 10v112a10 10 0 0 1-10 10h-230a10 10 0 0 1-10-10v-112a10 10 0 0 1 10-10zM-330 575h80a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM-210 575h150a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM-20 575h270a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM290 575h90a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM420 575h162a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-162a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM638 575h222a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-222a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM900 575h150a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1090 575h100a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1230 575h260a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-260a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1530 575h170a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-170a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1740 575h110a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-110a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM-210 685h150a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM-20 685h100a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM120 685h260a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-260a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM420 685h162a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-162a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM638 685h102a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-102a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM780 685h270a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1090 685h100a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1230 685h130a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1400 685h300a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-300a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM1740 685h110a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-110a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10zM-330 835h270a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM-20 835h100a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM120 835h130a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM290 835h292a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-292a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM638 835h102a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-102a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM780 835h80a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM900 835h290a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-290a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1230 835h130a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1400 835h90a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM1530 835h320a10 10 0 0 1 10 10v85a10 10 0 0 1-10 10h-320a10 10 0 0 1-10-10v-85a10 10 0 0 1 10-10zM-330 960h80a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM-210 960h290a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-290a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM120 960h130a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM290 960h90a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM420 960h320a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-320a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM780 960h80a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-80a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM900 960h150a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM1090 960h270a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-270a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM1400 960h90a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM1530 960h170a10 10 0 0 1 10 10v90a10 10 0 0 1-10 10h-170a10 10 0 0 1-10-10v-90a10 10 0 0 1 10-10zM290 1090h90a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-90a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM420 1090h162a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-162a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM638 1090h222a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-222a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM900 1090h150a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-150a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM1090 1090h100a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM1230 1090h260a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-260a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM1530 1090h170a10 10 0 0 1 10 10v120a10 10 0 0 1-10 10h-170a10 10 0 0 1-10-10v-120a10 10 0 0 1 10-10zM1090 1250h100a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-100a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1230 1250h130a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-130a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1400 1250h300a10 10 0 0 1 10 10v70a10 10 0 0 1-10 10h-300a10 10 0 0 1-10-10v-70a10 10 0 0 1 10-10zM1530 1360h320a10 10 0 0 1 10 10v110a10 10 0 0 1-10 10h-320a10 10 0 0 1-10-10v-110a10 10 0 0 1 10-10z"/>
-    <path class="transect" transform="rotate(-10 800 500)" d="M-500 675L254 675Q270 675 286 675L594 675Q610 675 610 691L610 809Q610 825 626 825L864 825Q880 825 896 825L1364 825Q1380 825 1380 809L1380 691Q1380 675 1396 675L2180 675"/>
-    <g transform="translate(308 764)"><circle r="6"/><path d="M-19 44v-17l19-15 19 15v17zM-5 44v-11h10v11"/></g>
-    <g transform="translate(669 853)"><circle r="6"/><path d="M-15 24a6 6 0 1 0 12 0a6 6 0 1 0-12 0M-20 52v-6a11 11 0 0 1 22 0v6M6 27a5 5 0 1 0 10 0a5 5 0 1 0-10 0M8 38a9 9 0 0 1 12 8v6"/></g>
-    <g transform="translate(935 806)"><circle r="6"/><path d="M-23 42a9 9 0 1 0 18 0a9 9 0 1 0-18 0M5 42a9 9 0 1 0 18 0a9 9 0 1 0-18 0M-14 42l7-14h15l6 14M-7 28l-3-6M-12 22h6M8 28l2-6h5M-14 42h14l8-14"/></g>
-    <g transform="translate(1402 572)"><circle r="6"/><path d="M-22 56V30l22-12 22 12v26zM-6 56V44h12v12M0 18V6l10 3-10 3M-14 36h6M8 36h6"/></g>
-  </svg>
-  </div>
   <div class="gatebox">
-    <p class="gatename" id="gateName"><i aria-hidden="true"></i><span data-only="field">Field</span><span data-only="bici">Bici</span></p>
+    <p class="gatename" id="gateName"><i aria-hidden="true"></i><span data-only="field">Field</span></p>
     <div class="at-rule"></div>
     <p class="gatetag"><span class="at-label">Análise automática de</span>
-      <span class="at-turn" data-only="field"><span class="on">inquéritos</span><span>contagens</span></span>
-      <span class="at-turn" data-only="bici"><span class="on">comboios de bicicleta</span><span>linhas</span><span>paragens</span><span>viagens</span></span></p>
+      <span class="at-turn" data-only="field"><span class="on">inquéritos</span><span>contagens</span></span></p>
     <div class="gatelogin"><div>
       <form class="card" id="gateForm">
         <label class="f" for="gateUser">Utilizador</label>
@@ -103,14 +80,13 @@
         <div class="error" id="gateError" role="alert" hidden></div>
       </form>
       <p class="gatedemo" data-only="field">Ainda não tens conta? Vê a demonstração de <button class="textbtn" type="button" data-demo="survey">inquéritos</button> ou de <button class="textbtn" type="button" data-demo="count">contagens</button>.</p>
-      <p class="gatedemo" data-only="bici">Ainda não tens conta? <button class="textbtn" type="button" data-demo="bikebus">Vê a demonstração</button>.</p>
     </div></div>
   </div>
 </section>
 
 <header class="top">
   <div class="wrap">
-    <div class="brand"><i aria-hidden="true"></i><div data-only="field"><b>Field</b><span>Análise automática de inquéritos do KoboToolbox</span></div><div data-only="bici"><b>Bici</b><span>Análise automática de comboios de bicicleta</span></div></div>
+    <div class="brand"><i aria-hidden="true"></i><div data-only="field"><b>Field</b><span>Análise automática de inquéritos do KoboToolbox</span></div></div>
     <div class="sync">
       <span id="syncText" aria-live="polite" hidden></span>
       <div class="syncbtns" id="syncBtns" hidden>
@@ -148,7 +124,7 @@
   </div>
 </div>
 <nav class="areas" aria-label="Secções">
-  <div class="wrap"><a class="count-data" href="#countOverview" hidden>Visão Geral</a><a class="count-data" href="#countPoints" hidden>Por ponto</a><a class="count-data" href="#countMap" hidden>Mapa</a><a class="count-data" href="#countDay" hidden>Ao longo do dia</a><a class="count-data" href="#countWho" hidden>Quem passou</a><a class="count-data" href="#countSessions" hidden>Sessões</a><a class="bike-data" href="#bbOverview" hidden>Visão Geral</a><a class="bike-data" href="#bbLines" hidden>Linhas</a><a class="bike-data" href="#bbStops" hidden>Paragens</a><a class="bike-data" href="#bbTrips" hidden>Viagens</a><a class="bike-data" href="#bbSafety" hidden>Segurança</a><a class="bike-data" href="#bbImpact" hidden>Impacto</a><a class="bike-data" href="#bbCheck" hidden>A verificar</a><a class="needs-data" href="#overview" hidden>Visão Geral</a><a class="needs-data" href="#collection" hidden>Acompanhamento da recolha</a><a class="needs-data" href="#questions" hidden>Perguntas</a><a class="needs-data" href="#members" id="membersNav" hidden>Pessoas</a><a class="needs-data" href="#crosstabs" hidden>Cruzamentos</a><a class="needs-data" href="#map" hidden>Mapa</a><a class="needs-data" href="#ai" hidden>Análise com IA</a><a class="needs-data" href="#quality" hidden>Qualidade</a><a class="needs-data" href="#copy" hidden>Cópia local</a><a class="needs-data" href="#export" hidden>Exportar</a></div>
+  <div class="wrap"><a class="count-data" href="#countOverview" hidden>Visão Geral</a><a class="count-data" href="#countPoints" hidden>Por ponto</a><a class="count-data" href="#countMap" hidden>Mapa</a><a class="count-data" href="#countDay" hidden>Ao longo do dia</a><a class="count-data" href="#countWho" hidden>Quem passou</a><a class="count-data" href="#countSessions" hidden>Sessões</a><a class="needs-data" href="#overview" hidden>Visão Geral</a><a class="needs-data" href="#collection" hidden>Acompanhamento da recolha</a><a class="needs-data" href="#questions" hidden>Perguntas</a><a class="needs-data" href="#members" id="membersNav" hidden>Pessoas</a><a class="needs-data" href="#crosstabs" hidden>Cruzamentos</a><a class="needs-data" href="#map" hidden>Mapa</a><a class="needs-data" href="#ai" hidden>Análise com IA</a><a class="needs-data" href="#quality" hidden>Qualidade</a><a class="needs-data" href="#copy" hidden>Cópia local</a><a class="needs-data" href="#export" hidden>Exportar</a></div>
 </nav>
 </div>
 
@@ -210,53 +186,6 @@
   <section class="block count-data" id="countSessions" hidden>
     <div class="shead"><div><h2>Sessões</h2><p>Cada contagem, o tempo e as notas dos contadores.</p></div><div class="auto">Calculado automaticamente</div></div>
     <div class="cstack" id="countSessionsBody"></div>
-  </section>
-
-  <!-- School bike bus projects only, in the project view: bikebus-view.js draws these in the place of the project overview. -->
-  <section class="block bike-data" id="bbOverview" hidden>
-    <div class="shead"><div><h2>Visão geral dos comboios</h2><p id="bbNote"></p></div><button class="btn" id="bbPdf" type="button" aria-haspopup="dialog">Relatório em PDF</button><div class="auto">Calculado automaticamente</div></div>
-    <div class="cstack" id="bbOverviewBody"></div>
-  </section>
-
-  <section class="block bike-data" id="bbLines" hidden>
-    <div class="shead"><div><h2>Linhas</h2><p>Traçados, paragens e perfil de carga de cada linha.</p></div><div class="auto">Calculado automaticamente</div></div>
-    <div class="cstack">
-      <div class="card">
-        <div class="chead"><div><h3>Mapa das linhas</h3><p id="bbMapNote"></p></div></div>
-        <div id="bbMapPanel" hidden>
-          <div class="mapbar"><label>Fundo <select id="bbMapBase"><option value="streets">Mapa</option><option value="satellite">Satélite (2016)</option></select></label></div>
-          <div id="bbMapCanvas"></div>
-          <p class="note bblines" id="bbMapLegend"></p>
-        </div>
-        <p class="note" id="bbMapNotice" role="status"></p>
-      </div>
-      <div class="cstack" id="bbLinesBody"></div>
-    </div>
-  </section>
-
-  <section class="block bike-data" id="bbStops" hidden>
-    <div class="shead"><div><h2>Paragens</h2><p>Onde as crianças entram e saem.</p></div><div class="auto">Calculado automaticamente</div></div>
-    <div class="cstack" id="bbStopsBody"></div>
-  </section>
-
-  <section class="block bike-data" id="bbTrips" hidden>
-    <div class="shead"><div><h2>Viagens</h2><p>Realização, evolução e pontualidade.</p></div><div class="auto">Calculado automaticamente</div></div>
-    <div class="cstack" id="bbTripsBody"></div>
-  </section>
-
-  <section class="block bike-data" id="bbSafety" hidden>
-    <div class="shead"><div><h2>Segurança</h2><p>Adultos por criança, ocorrências e saídas fora da paragem habitual.</p></div><div class="auto">Calculado automaticamente</div></div>
-    <div class="cstack" id="bbSafetyBody"></div>
-  </section>
-
-  <section class="block bike-data" id="bbImpact" hidden>
-    <div class="shead"><div><h2>Impacto</h2><p>Quilómetros, atividade física e novas crianças.</p></div><div class="auto">Calculado automaticamente</div></div>
-    <div class="cstack" id="bbImpactBody"></div>
-  </section>
-
-  <section class="block bike-data" id="bbCheck" hidden>
-    <div class="shead"><div><h2>A verificar</h2><p>Antes de usar os números.</p></div><div class="auto">Calculado automaticamente</div></div>
-    <div class="cstack" id="bbCheckBody"></div>
   </section>
 
   <section class="block needs-data" id="overview" hidden>
@@ -528,7 +457,6 @@
         </div>
         <div data-for="new" hidden>
           <p data-only="field">Os formulários, de inquéritos ou de contagens, fazem-se no KoboToolbox. Esta página analisa os dados.</p>
-          <p data-only="bici">Os formulários das linhas e das viagens fazem-se no KoboToolbox. Esta página analisa os dados.</p>
           <ol>
             <li><span><a href="https://eu.kobotoolbox.org/accounts/signup/" target="_blank" rel="noopener noreferrer">Cria uma conta</a> no servidor UE.</span></li>
             <li><span><a href="https://support.kobotoolbox.org/quick_start.html" target="_blank" rel="noopener noreferrer">Cria e publica um formulário</a>.</span></li>
@@ -557,13 +485,6 @@
           <div data-tab="#countDay"><dt>As horas de mais movimento</dt><dd></dd></div>
           <div data-tab="#countWho"><dt>Zona, género e idade</dt><dd></dd></div>
           <div data-tab="#countSessions"><dt>Cada sessão de contagem</dt><dd></dd></div>
-          <div data-tab="#bbOverview"><dt>O essencial dos comboios</dt><dd></dd></div>
-          <div data-tab="#bbLines"><dt>Mapa e perfil de cada linha</dt><dd></dd></div>
-          <div data-tab="#bbStops"><dt>Quem entra em cada paragem</dt><dd></dd></div>
-          <div data-tab="#bbTrips"><dt>Calendário e pontualidade</dt><dd></dd></div>
-          <div data-tab="#bbSafety"><dt>Adultos, ocorrências e mudanças de paragem</dt><dd></dd></div>
-          <div data-tab="#bbImpact"><dt>Quilómetros e atividade física</dt><dd></dd></div>
-          <div data-tab="#bbCheck"><dt>Viagens e linhas a rever</dt><dd></dd></div>
           <div data-tab="#overview"><dt>O essencial do projeto e do inquérito</dt><dd></dd></div>
           <div data-tab="#collection"><dt>O ritmo do trabalho</dt><dd></dd></div>
           <div data-tab="#questions"><dt>Cada resposta em detalhe</dt><dd></dd></div>
@@ -644,7 +565,6 @@
       <div><dt>Percentagens</dt><dd>Sobre quem respondeu à pergunta, sem contar respostas em branco, e sempre ao lado da contagem. Com menos de 20 respostas não têm casas decimais, e uma só resposta muda-as muito. Na resposta múltipla podem somar mais de 100%.</dd></div>
       <div><dt>Recusas</dt><dd>Quando a pergunta de consentimento abre a maior parte do formulário e a resposta não o abriu, a submissão conta como recusa: fica fora do gráfico diário, da duração mediana e da escolha dos principais resultados.</dd></div>
       <div><dt>Visão geral do projeto</dt><dd>Junta os inquéritos com o mesmo código no nome, incluindo os arquivados no KoboToolbox. O estudo, os temas, os locais, as línguas e a equipa são lidos dos formulários. Participações: uma por entrevista feita, mais os participantes escritos em cada sessão; num inquérito só de mulheres, pelo nome, todas contam como mulheres. Horas de conversa: duração mediana de cada inquérito vezes o número de entrevistas ou sessões. Um local ou um nome escrito de duas maneiras conta duas vezes, exceto se só mudarem maiúsculas ou acentos. Entre inquéritos comparam-se as respostas mais dadas, sem teste estatístico.</dd></div>
-      <div data-only="bici"><dt>Comboios de bicicleta</dt><dd>Um projeto com o formulário das linhas e o das viagens. Cada linha conta na sua versão mais recente. Viagem de criança: uma criança numa viagem. Quilómetros: pelo traçado da linha, da paragem de cada criança até à escola. Crianças por adulto: no troço mais cheio, com os maquinistas e os outros adultos da viagem. Uma viagem chega à hora até 5 minutos depois da prevista. Uma paragem a mais de 75 m do traçado fica a verificar. Dias sem registo: dias da linha, entre a primeira e a última viagem do projeto, sem viagem nem cancelamento.</dd></div>
       <div><dt>Perguntas numéricas</dt><dd>Média, mediana, desvio-padrão amostral (n&nbsp;−&nbsp;1) e quartis por interpolação linear: tipo 7 de Hyndman e Fan, o método habitual do R e do Excel.</dd></div>
       <div><dt>Pirâmide etária</dt><dd>Grupos de cinco anos, por sexo, até 80 ou mais.</dd></div>
       <div><dt>Cruzamentos</dt><dd>Teste a partir de 20 submissões com as duas respostas. Qui-quadrado de Pearson, se cumprir as condições de Cochran (nenhuma frequência esperada abaixo de 1 e, no máximo, 20% abaixo de 5). Se não, teste de permutação com 9999 repetições. Há diferença significativa quando p &lt; 0,05. Se uma das respostas for a mesma em quase todo o bairro ou aldeia (urbano ou rural, por exemplo), a permutação compara os locais e não as submissões.</dd></div>
@@ -662,31 +582,20 @@
 
 <div class="loading" id="loading" hidden><b role="status"></b><span></span><i aria-hidden="true"></i></div>
 
-<!-- The drawing behind the hero, in the colours of the splash: contour lines for Field, for Bici a few
-     street blocks turned like the splash's plan, with a stretch of the line and two stops where the card leaves room. -->
+<!-- The drawing behind the hero, in the colours of the splash: contour lines. -->
 <script>
 {
   const s = document.getElementById('contours'), cx = 470, cy = 300;
   let out = '';
-  if (document.documentElement.dataset.edition === 'bici') {
-    const xs = [-60, 70, 190, 320, 440, 560, 700, 830], ys = [-40, 80, 250, 360, 470, 580];
-    for (let j = 0; j < ys.length - 1; j++) for (let i = 0; i < xs.length - 1; i++) {
-      out += `<rect x="${xs[i] + 9}" y="${ys[j] + 9}" width="${xs[i + 1] - xs[i] - 18}" height="${ys[j + 1] - ys[j] - 18}" rx="8" fill="none" stroke="#d8d0c7" stroke-width="1.1"/>`;
+  for (let k = 1; k <= 11; k++) {
+    const r0 = 22 * k + 10; let d = '';
+    for (let a = 0; a <= 360; a += 6) {
+      const t = a * Math.PI / 180, r = r0 * (1 + 0.09 * Math.sin(3 * t + k * 0.5) + 0.05 * Math.cos(5 * t - k * 0.3));
+      d += (a ? 'L' : 'M') + (cx + r * 1.25 * Math.cos(t)).toFixed(1) + ',' + (cy + r * Math.sin(t)).toFixed(1);
     }
-    out += '<path d="M560 -60V250H900" fill="none" stroke="#e7a614" stroke-width="1.8" stroke-dasharray="7 8" stroke-linecap="round"/>';
-    for (const [x, y] of [[560, 160], [630, 250]]) out += `<circle cx="${x}" cy="${y}" r="5" fill="#fff" stroke="#e7a614" stroke-width="1.8"/>`;
-    s.innerHTML = `<g transform="rotate(-10 ${cx} ${cy})">${out}</g>`;
-  } else {
-    for (let k = 1; k <= 11; k++) {
-      const r0 = 22 * k + 10; let d = '';
-      for (let a = 0; a <= 360; a += 6) {
-        const t = a * Math.PI / 180, r = r0 * (1 + 0.09 * Math.sin(3 * t + k * 0.5) + 0.05 * Math.cos(5 * t - k * 0.3));
-        d += (a ? 'L' : 'M') + (cx + r * 1.25 * Math.cos(t)).toFixed(1) + ',' + (cy + r * Math.sin(t)).toFixed(1);
-      }
-      out += `<path d="${d}Z" fill="none" stroke="${k === 4 ? '#e7a614' : '#d8d0c7'}" stroke-width="${k === 4 ? 1.6 : 1.1}"/>`;
-    }
-    s.innerHTML = out;
+    out += `<path d="${d}Z" fill="none" stroke="${k === 4 ? '#e7a614' : '#d8d0c7'}" stroke-width="${k === 4 ? 1.6 : 1.1}"/>`;
   }
+  s.innerHTML = out;
 }
 </script>
 <script type="module" src="js/main.js"></script>

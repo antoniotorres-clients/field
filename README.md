@@ -1,15 +1,14 @@
-# kobo-viewer
+# field
 
-A web app for KoboToolbox in two editions: it pulls submissions from a KoboToolbox account, keeps a redundant local
-copy, runs quality checks and presents ready-made analysis (tables, charts, maps), with an optional AI interpretation
-layer. Personal proof of concept.
+Field, `https://antoniotorres.eu/field/`: a web app for KoboToolbox, for field work in town or in nature (surveys,
+pedestrian counts). It pulls submissions from a KoboToolbox account, keeps a redundant local copy, runs quality checks
+and presents ready-made analysis (tables, charts, maps), with an optional AI interpretation layer. Personal proof of
+concept.
 
-- Field, `https://antoniotorres.eu/field/`: field work in town or in nature (surveys, pedestrian counts).
-- Bici, `https://antoniotorres.eu/bici/`: bike culture (school bike buses).
-
-Both are the same files. The page reads its edition from the address (`site/js/edition.js`): its name, its demos, the
-kinds of project it shows and its own storage in the browser. A project shows on one page only, decided by the forms
-of its surveys, and neither page names the other.
+Bici (`https://antoniotorres.eu/bici/`, school bike buses) shared this code until 2026-12-16 and lives in its own
+repository, `antoniotorres-clients/bici`. `site/js/edition.js` holds Field's name, demos, kinds of project and storage
+in the browser. A project shows on one page only, decided by the forms of its surveys: `site/js/kind.js` still
+recognises bike bus forms, so that a bike bus project never shows here as surveys.
 
 ## How it works
 
@@ -29,9 +28,6 @@ of its surveys, and neither page names the other.
   of the project: what it studies, who was heard, where, the effort, and what the surveys answer on the same
   subjects. It uses fixed rules on the form texts, without AI. Opening a survey syncs its whole project; a survey
   that could not be updated is named.
-- A school bike bus project (`site/js/bikebus.js`, limits in `BIKEBUS`, drawn by `bikebus-view.js`) holds the line
-  form and the trip form of the `bici` repository. The project opens on the map of the lines, the load of each stop,
-  the calendar of trips, children per adult, incidents and kilometres cycled; `kind.js` recognises it by its fields.
 - The technical sheet, opened from the footer, says how the numbers are calculated and which standards
   and methods they follow. `tests/methods.test.mjs` checks the limits it quotes against the code.
 - The quality checks (`site/js/quality.js`, thresholds in `LIMITS`) point at submissions to review and
@@ -59,10 +55,9 @@ of its surveys, and neither page names the other.
   deterrent, not security: the code is public and the check runs in the browser.
 - The page is in Portuguese or English, chosen under the login or in the settings (`site/js/i18n.js`). Texts are written in
   Portuguese, as tx`...` in the code, and `site/js/en.js` has their translations; a test fails when one is missing.
-- Under the login, three demos for visitors without an account, surveys, counts or school bike buses (`site/js/demo.js`):
-  the real page with three invented studies, a survey study (`demo-data.js`, with hand-written replies in the place of
-  the AI in `demo-replies.js`), a pedestrian count (`demo-count.js`) and the bike buses of two schools in Lisbon
-  (`demo-bikebus.js`, routes along real streets). The button chooses which one opens and its guided visit;
+- Under the login, two demos for visitors without an account, surveys or counts (`site/js/demo.js`): the real page
+  with two invented studies, a survey study (`demo-data.js`, with hand-written replies in the place of the AI in
+  `demo-replies.js`) and a pedestrian count (`demo-count.js`). The button chooses which one opens and its guided visit;
   each study is a scenario, so a new kind is one more file and one more button. The demo keeps everything in memory and
   reaches only the map backgrounds. A reload leaves it.
 - API tokens and keys are pasted into the page by the user and stay in that browser. They are never
@@ -84,7 +79,7 @@ groups, map data, crosstabs, key results, exported files and AI analysis). Tests
 
 ```sh
 node tests/mock-kobo.mjs                          # fake relay + Kobo on http://localhost:8787
-python -m http.server 8000 --directory site       # Field on http://localhost:8000, Bici with ?edition=bici
+python -m http.server 8000 --directory site       # Field on http://localhost:8000
 ```
 
 In the page settings (gear icon), enter `http://localhost:8787` as the relay address
@@ -111,7 +106,7 @@ const salt = crypto.randomUUID();
 ## Deploy
 
 Every push to `main` publishes `site/` to GitHub Pages through `.github/workflows/deploy.yml`. The page is used at
-`https://antoniotorres.eu/field/` and `https://antoniotorres.eu/bici/` (see "Address proxy Worker" below).
+`https://antoniotorres.eu/field/` (see "Address proxy Worker" below).
 The workflow adds the commit to the names of the `js` and `css` folders, so a browser never mixes two
 versions. After a publish, the previous page may still show for up to 10 minutes.
 
@@ -134,25 +129,23 @@ browser.
 
 ### Address proxy Worker (once, by hand)
 
-The public addresses are `https://antoniotorres.eu/field/` and `https://antoniotorres.eu/bici/`. GitHub Pages
+The public address is `https://antoniotorres.eu/field/`. GitHub Pages
 publishes the files once, at `https://antoniotorres-clients.github.io/kobo-viewer/` (`/field/` once the repository is
 renamed), because the repository belongs to the organisation and the domain to a personal site. `worker/site.js`
-bridges the two: on each address it fetches the same path from GitHub Pages, at `/kobo-viewer` and, if that answers
-404, at `/field`, and returns it, so the browser keeps showing antoniotorres.eu. For Bici it also writes the title and
-the link preview into the page. The old addresses `/field-viewer`, `/bici-viewer` and `/kobo-viewer` move on to the
-new ones with the rest of the path (302 for now; 301 once the change has settled). It accepts only GET and HEAD, serves only those paths, sends no cookies and stores nothing. Kobo and
+bridges the two: it fetches the same path from GitHub Pages, at `/kobo-viewer` and, if that answers 404, at `/field`,
+and returns it, so the browser keeps showing antoniotorres.eu. The old addresses `/field-viewer` and `/kobo-viewer`
+move on to the new one with the rest of the path (302 for now; 301 once the change has settled). It accepts only GET and HEAD, serves only those paths, sends no cookies and stores nothing. Kobo and
 the AI providers are called by the browser directly, never through it. It needs the `antoniotorres.eu` zone on
 Cloudflare, with the site's records proxied.
 
 1. In the Cloudflare dashboard: Workers & Pages, Create, Create Worker. Name it, for example,
-   `kobo-viewer-site`, and deploy the starter.
+   `field-site`, and deploy the starter.
 2. Edit code, replace everything with the contents of `worker/site.js`, Deploy.
 3. In the Worker's settings, leave Workers Logs and Logpush off.
 4. In the `antoniotorres.eu` zone: Workers Routes, Add route, once for each of these, with this Worker:
-   `antoniotorres.eu/field`, `antoniotorres.eu/field/*`, `antoniotorres.eu/bici`, `antoniotorres.eu/bici/*`, and the old
-   addresses `antoniotorres.eu/field-viewer`, `antoniotorres.eu/field-viewer/*`, `antoniotorres.eu/bici-viewer`,
-   `antoniotorres.eu/bici-viewer/*`, `antoniotorres.eu/kobo-viewer` and `antoniotorres.eu/kobo-viewer/*`. Never remove
-   the old ones.
+   `antoniotorres.eu/field`, `antoniotorres.eu/field/*`, and the old addresses `antoniotorres.eu/field-viewer`,
+   `antoniotorres.eu/field-viewer/*`, `antoniotorres.eu/kobo-viewer` and `antoniotorres.eu/kobo-viewer/*`. Never remove
+   the old ones. Bici's routes (`/bici`, `/bici-viewer`) belong to its own Worker, `bici-site`.
 
 A visit to the GitHub Pages address moves on to Field on antoniotorres.eu (a small script at the top of `site/index.html`,
 once per tab, so the two addresses can never bounce), and the relay allows only `https://antoniotorres.eu` and

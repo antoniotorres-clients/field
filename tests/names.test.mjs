@@ -9,11 +9,10 @@ import { RELAY_URL } from '../site/js/config.js';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
-test('Field keeps kc.* and the IndexedDB kobo-companion; Bici keeps bici.* and the IndexedDB bici-viewer', () => {
+// Bici's names (bici.*, the IndexedDB bici-viewer, bici.moved) are kept, and tested, in its own repository.
+test('Field keeps kc.* and the IndexedDB kobo-companion', () => {
   assert.equal(EDITIONS.field.prefix, 'kc.');
   assert.equal(EDITIONS.field.db, 'kobo-companion');
-  assert.equal(EDITIONS.bici.prefix, 'bici.');
-  assert.equal(EDITIONS.bici.db, 'bici-viewer');
   assert.match(read('site/js/store.js'), /const DB_NAME = EDITION\.db;/);
 });
 
