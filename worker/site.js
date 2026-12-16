@@ -1,4 +1,4 @@
-// Address proxy for Field: a stateless Cloudflare Worker on antoniotorres.eu, named field-site.
+// Address proxy for Field: a stateless Cloudflare Worker on antoniotorres.eu, named kobo-viewer-site.
 //
 // GitHub Pages publishes the page at antoniotorres-clients.github.io/<repository>/. This Worker serves those same files
 // at antoniotorres.eu/field, so the browser keeps showing antoniotorres.eu. It only serves the public files of the page:
