@@ -1,4 +1,4 @@
-title = "kobo-viewer gitleaks config"
+title = "field gitleaks config"
 
 [extend]
 useDefault = true
