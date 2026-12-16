@@ -8,9 +8,9 @@
 export const EDITIONS = {
   // Field work in town or in nature: surveys and pedestrian counts. Its storage keeps the names from before the split,
   // so the tokens, keys and local copies already in a browser stay where they were.
-  field: { name: 'Field Viewer', path: '/field-viewer', demos: ['survey', 'count'], kinds: ['survey', 'count'], prefix: 'kc.', db: 'kobo-companion', file: 'field-viewer' },
-  // Bike culture: school bike buses.
-  bici: { name: 'Bici Viewer', path: '/bici-viewer', demos: ['bikebus'], kinds: ['comboio'], prefix: 'bici.', db: 'bici-viewer', file: 'bici-viewer' },
+  field: { name: 'Field', path: '/field', demos: ['survey', 'count'], kinds: ['survey', 'count'], prefix: 'kc.', db: 'kobo-companion', file: 'field' },
+  // Bike culture: school bike buses. Its IndexedDB keeps the name it had as Bici Viewer, for the same reason.
+  bici: { name: 'Bici', path: '/bici', demos: ['bikebus'], kinds: ['comboio'], prefix: 'bici.', db: 'bici-viewer', file: 'bici' },
 };
 
 const named = globalThis.document?.documentElement?.dataset?.edition;

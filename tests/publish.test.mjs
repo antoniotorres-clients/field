@@ -19,7 +19,7 @@ test('index.html loads only the two local files that the deploy step renames, th
 });
 
 test('the image shown when the link is shared exists at its public address', () => {
-  const image = read('index.html').match(/<meta property="og:image" content="https:[/]{2}antoniotorres-clients\.github\.io\/kobo-viewer\/([^"]+)">/);
+  const image = read('index.html').match(/<meta property="og:image" content="https:[/]{2}antoniotorres\.eu\/field\/([^"]+)">/);
   assert.ok(image && existsSync(new URL(image[1], site)));
 });
 
