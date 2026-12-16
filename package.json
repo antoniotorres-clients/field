@@ -1,8 +1,8 @@
 {
-  "name": "kobo-viewer",
+  "name": "field",
   "version": "0.1.0",
   "private": true,
-  "description": "Viewer web app for KoboToolbox: redundant copy, quality checks and analysis of field survey data",
+  "description": "Web app for KoboToolbox: redundant copy, quality checks and analysis of field survey data",
   "type": "module",
   "engines": {
     "node": ">=22"
