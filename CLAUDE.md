@@ -80,6 +80,13 @@ KoboCollect (tablet) --submits--> KoboToolbox EU API <--GET-- Worker relay <--GE
   the content of its surveys, and its results from fixed rules; AI text may come later. Opening a survey always
   syncs every survey of its project, so the "Sincronizar ao abrir" option is gone. Counts of different surveys are
   compared, never added, because a share of households and a number of group sessions measure different things.
+- **Count projects have their own screen.** Owner decisions of 2026-12-09 and 2026-12-10, shown only in Field: a project
+  whose surveys are all Field Counter forms (`site/js/kind.js`, by field names) opens one screen that merges project and
+  survey (`count.js`, `count-view.js`); a mixed project keeps the survey view. The unit is the tap; rates are per hour of
+  counting; count surveys of one project are added up, since they share one form. Quality, local copy and export are
+  reused unchanged; there is no AI analysis of counts for now. The map shows one point per place, the mean of the `gps`
+  of its sessions (the app takes it at the first pedestrian of each session). The survey pages must not change: count
+  code stays behind `state.kind === 'count'` and `body[data-kind="count"]`, and the golden test is never re-recorded for it.
 - **Two editions, Field and Bici.** Owner decisions of 2026-12-14, before anyone used the page: the same
   code serves two pages that never know of each other. Field (`/field`, formerly Field Viewer and Kobo Viewer) is field
   work in town or in nature: surveys and counts. Bici (`/bici`, formerly Bici Viewer) is bike culture: school bike buses.
