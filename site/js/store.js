@@ -3,7 +3,7 @@
 
 import { EDITION } from './edition.js';
 
-// Each edition keeps its own (edition.js). Field Viewer's keeps its old name: renaming it would hide every local copy
+// Each edition keeps its own (edition.js). Field's keeps its old name: renaming it would hide every local copy
 // already stored in the browser.
 const DB_NAME = EDITION.db;
 const DB_VERSION = 1;

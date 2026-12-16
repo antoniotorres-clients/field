@@ -4,8 +4,8 @@ A web app for KoboToolbox in two editions: it pulls submissions from a KoboToolb
 copy, runs quality checks and presents ready-made analysis (tables, charts, maps), with an optional AI interpretation
 layer. Personal proof of concept.
 
-- Field Viewer, `https://antoniotorres.eu/field-viewer/`: field work in town or in nature (surveys, pedestrian counts).
-- Bici Viewer, `https://antoniotorres.eu/bici-viewer/`: bike culture (school bike buses).
+- Field, `https://antoniotorres.eu/field/`: field work in town or in nature (surveys, pedestrian counts).
+- Bici, `https://antoniotorres.eu/bici/`: bike culture (school bike buses).
 
 Both are the same files. The page reads its edition from the address (`site/js/edition.js`): its name, its demos, the
 kinds of project it shows and its own storage in the browser. A project shows on one page only, decided by the forms
@@ -84,7 +84,7 @@ groups, map data, crosstabs, key results, exported files and AI analysis). Tests
 
 ```sh
 node tests/mock-kobo.mjs                          # fake relay + Kobo on http://localhost:8787
-python -m http.server 8000 --directory site       # Field Viewer on http://localhost:8000, Bici Viewer with ?edition=bici
+python -m http.server 8000 --directory site       # Field on http://localhost:8000, Bici with ?edition=bici
 ```
 
 In the page settings (gear icon), enter `http://localhost:8787` as the relay address
@@ -111,7 +111,7 @@ const salt = crypto.randomUUID();
 ## Deploy
 
 Every push to `main` publishes `site/` to GitHub Pages through `.github/workflows/deploy.yml`. The page is used at
-`https://antoniotorres.eu/field-viewer/` and `https://antoniotorres.eu/bici-viewer/` (see "Address proxy Worker" below).
+`https://antoniotorres.eu/field/` and `https://antoniotorres.eu/bici/` (see "Address proxy Worker" below).
 The workflow adds the commit to the names of the `js` and `css` folders, so a browser never mixes two
 versions. After a publish, the previous page may still show for up to 10 minutes.
 
@@ -134,12 +134,13 @@ browser.
 
 ### Address proxy Worker (once, by hand)
 
-The public addresses are `https://antoniotorres.eu/field-viewer/` and `https://antoniotorres.eu/bici-viewer/`. GitHub
-Pages publishes the files once, at `https://antoniotorres-clients.github.io/kobo-viewer/`, because the repository
-belongs to the organisation and the domain to a personal site. `worker/site.js` bridges the two: on each address it
-fetches the same path from GitHub Pages and returns it, so the browser keeps showing antoniotorres.eu. For Bici Viewer
-it also writes the title and the link preview into the page. The old address `/kobo-viewer` moves on to
-`/field-viewer`. It accepts only GET and HEAD, serves only those paths, sends no cookies and stores nothing. Kobo and
+The public addresses are `https://antoniotorres.eu/field/` and `https://antoniotorres.eu/bici/`. GitHub Pages
+publishes the files once, at `https://antoniotorres-clients.github.io/kobo-viewer/` (`/field/` once the repository is
+renamed), because the repository belongs to the organisation and the domain to a personal site. `worker/site.js`
+bridges the two: on each address it fetches the same path from GitHub Pages, at `/kobo-viewer` and, if that answers
+404, at `/field`, and returns it, so the browser keeps showing antoniotorres.eu. For Bici it also writes the title and
+the link preview into the page. The old addresses `/field-viewer`, `/bici-viewer` and `/kobo-viewer` move on to the
+new ones with the rest of the path (302 for now; 301 once the change has settled). It accepts only GET and HEAD, serves only those paths, sends no cookies and stores nothing. Kobo and
 the AI providers are called by the browser directly, never through it. It needs the `antoniotorres.eu` zone on
 Cloudflare, with the site's records proxied.
 
@@ -148,9 +149,11 @@ Cloudflare, with the site's records proxied.
 2. Edit code, replace everything with the contents of `worker/site.js`, Deploy.
 3. In the Worker's settings, leave Workers Logs and Logpush off.
 4. In the `antoniotorres.eu` zone: Workers Routes, Add route, once for each of these, with this Worker:
-   `antoniotorres.eu/field-viewer`, `antoniotorres.eu/field-viewer/*`, `antoniotorres.eu/bici-viewer`,
-   `antoniotorres.eu/bici-viewer/*`, `antoniotorres.eu/kobo-viewer` and `antoniotorres.eu/kobo-viewer/*`.
+   `antoniotorres.eu/field`, `antoniotorres.eu/field/*`, `antoniotorres.eu/bici`, `antoniotorres.eu/bici/*`, and the old
+   addresses `antoniotorres.eu/field-viewer`, `antoniotorres.eu/field-viewer/*`, `antoniotorres.eu/bici-viewer`,
+   `antoniotorres.eu/bici-viewer/*`, `antoniotorres.eu/kobo-viewer` and `antoniotorres.eu/kobo-viewer/*`. Never remove
+   the old ones.
 
-A visit to the GitHub Pages address moves on to Field Viewer on antoniotorres.eu (a small script at the top of `site/index.html`,
+A visit to the GitHub Pages address moves on to Field on antoniotorres.eu (a small script at the top of `site/index.html`,
 once per tab, so the two addresses can never bounce), and the relay allows only `https://antoniotorres.eu` and
 localhost. Paste `worker/relay.js` into the relay Worker again after changing it.

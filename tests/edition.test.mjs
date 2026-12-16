@@ -1,4 +1,4 @@
-// Field Viewer and Bici Viewer: one code base, two pages that never show each other (site/js/edition.js). Each project
+// Field and Bici: one code base, two pages that never show each other (site/js/edition.js). Each project
 // shows on one page only, each page keeps its own storage, and each login screen offers only its own demos.
 // All data is invented.
 import { test } from 'node:test';
@@ -23,7 +23,7 @@ function editionAt(href) {
     const link = { href, getAttribute: () => link.href, setAttribute: (_, v) => { link.href = v; } };
     return link;
   });
-  const document = { title: 'Field Viewer', documentElement: { setAttribute: (k, v) => { attributes[k] = v; } }, querySelectorAll: () => icons };
+  const document = { title: 'Field', documentElement: { setAttribute: (k, v) => { attributes[k] = v; } }, querySelectorAll: () => icons };
   vm.runInNewContext(script, { location: { hostname: url.hostname, pathname: url.pathname, search: url.search }, document });
   return { edition: attributes['data-edition'], title: document.title, icons: icons.map((l) => l.href) };
 }
@@ -31,23 +31,26 @@ function editionAt(href) {
 test('the address names the page before anything is drawn', () => {
   assert.ok(page.indexOf('<script id="edition">') < page.indexOf('<link rel="stylesheet"'));
   assert.ok(page.indexOf('<script id="edition">') < page.indexOf('<body'));
-  for (const href of ['https://antoniotorres.eu/bici-viewer/', 'https://antoniotorres.eu/bici-viewer', 'https://antoniotorres.eu/bici-viewer/?lang=en',
+  // /bici-viewer is the old address: the Worker moves it on, but until the new Worker is pasted it still serves the page.
+  for (const href of ['https://antoniotorres.eu/bici/', 'https://antoniotorres.eu/bici', 'https://antoniotorres.eu/bici/?lang=en',
+    'https://antoniotorres.eu/bici-viewer/', 'https://antoniotorres.eu/bici-viewer',
     'http://localhost:8000/?edition=bici', 'http://127.0.0.1:5500/site/index.html?lang=en&edition=bici']) {
-    assert.deepEqual(editionAt(href), { edition: 'bici', title: 'Bici Viewer', icons: ['favicon-bici.png', 'favicon-bici.svg', 'apple-touch-icon-bici.png'] }, href);
+    assert.deepEqual(editionAt(href), { edition: 'bici', title: 'Bici', icons: ['favicon-bici.png', 'favicon-bici.svg', 'apple-touch-icon-bici.png'] }, href);
   }
-  for (const href of ['https://antoniotorres.eu/field-viewer/', 'https://antoniotorres.eu/field-viewer/?edition=bici', 'http://localhost:8000/',
-    'https://antoniotorres.eu/bici-viewerx/', 'https://antoniotorres-clients.github.io/kobo-viewer/', 'http://localhost:8000/?edition=bicix']) {
-    assert.deepEqual(editionAt(href), { edition: 'field', title: 'Field Viewer', icons: ['favicon.png', 'favicon.svg', 'apple-touch-icon.png'] }, href);
+  for (const href of ['https://antoniotorres.eu/field/', 'https://antoniotorres.eu/field/?edition=bici', 'https://antoniotorres.eu/field-viewer/', 'http://localhost:8000/',
+    'https://antoniotorres.eu/bicix/', 'https://antoniotorres.eu/bici-viewerx/', 'https://antoniotorres.eu/field/bici/',
+    'https://antoniotorres-clients.github.io/kobo-viewer/', 'https://antoniotorres-clients.github.io/field/', 'http://localhost:8000/?edition=bicix']) {
+    assert.deepEqual(editionAt(href), { edition: 'field', title: 'Field', icons: ['favicon.png', 'favicon.svg', 'apple-touch-icon.png'] }, href);
   }
 });
 
-test('the icons that Bici Viewer asks for exist', () => {
+test('the icons that Bici asks for exist', () => {
   const files = readdirSync(new URL('../site/', import.meta.url));
-  for (const icon of editionAt('https://antoniotorres.eu/bici-viewer/').icons) assert.ok(files.includes(icon), icon);
+  for (const icon of editionAt('https://antoniotorres.eu/bici/').icons) assert.ok(files.includes(icon), icon);
 });
 
 /* ---------- storage ---------- */
-test('Field Viewer keeps the storage names from before the split, and Bici Viewer has its own', async () => {
+test('Field keeps the storage names from before the split, and Bici has its own', async () => {
   assert.equal(EDITION_ID, 'field'); // without a document, as in these tests
   assert.equal(storageKey('token'), 'kc.token');
   assert.equal(EDITIONS.field.db, 'kobo-companion');
@@ -129,11 +132,18 @@ test('markup of one page names a page that exists, and each page has its name an
   for (const id of Object.keys(EDITIONS)) assert.ok(css.includes(`html[data-edition="${id}"] [data-only]:not([data-only~="${id}"])`), id);
 });
 
-test('Field Viewer never names Bici Viewer outside the markup for Bici Viewer, and the reverse', () => {
+test('Field never names Bici outside the markup for Bici, and the reverse', () => {
   const body = page.slice(page.indexOf('<body')).replace(/<!--[\s\S]*?-->/g, '');
   const outside = (id) => body.replace(new RegExp(`<(\\w+)[^>]*data-only="${id}"[^>]*>[\\s\\S]*?</\\1>`, 'g'), '');
   // The bike bus sections and the count sections are drawn only for their kind of project, which only one page has.
   const shared = (html) => html.replace(/<(\w+)[^>]*class="[^"]*\b(bike-data|count-data)\b[^"]*"[^>]*>[\s\S]*?<\/\1>/g, '');
-  assert.doesNotMatch(shared(outside('bici')), /Bici Viewer/);
-  assert.doesNotMatch(shared(outside('field')), /Field Viewer|Kobo Viewer/);
+  assert.doesNotMatch(shared(outside('bici')), /\bBici\b/);
+  assert.doesNotMatch(shared(outside('field')), /\bField\b(?! Counter)|Kobo Viewer/);
+});
+
+test('no page is called a Viewer any more: not in the markup, nor in any text of the code', () => {
+  assert.doesNotMatch(page.replace(/<!--[\s\S]*?-->/g, ''), /Viewer/);
+  for (const f of readdirSync(new URL('../site/js/', import.meta.url)).filter((f) => f.endsWith('.js'))) {
+    for (const m of read(`js/${f}`).matchAll(/(['"`])(?:(?!\1)[^\n\\]|\\.)*\1/g)) assert.doesNotMatch(m[0], /Viewer/, `js/${f}: ${m[0].slice(0, 80)}`);
+  }
 });

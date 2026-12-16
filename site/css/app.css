@@ -1,4 +1,4 @@
-/* Field Viewer and Bici Viewer (edition.js). Visual system taken from the approved demo:
+/* Field and Bici (edition.js). Visual system taken from the approved demo:
    Lato, warm whites and beiges, orange for data and headings, yellow accent, square cards. */
 :root {
   --orange: #de791c; --orange-dk: #b35c0f; --gold: #e7a614; --yellow: #fff100; --yellow-2: #fff2ad; --yellow-3: #fffcee;
@@ -21,7 +21,7 @@ html[data-edition="bici"] [data-only]:not([data-only~="bici"]) { display: none !
 .muted { color: var(--ink-2); }
 
 /* ---------- antoniotorres.eu brand layer ----------
-   The same block heads the stylesheet of Field Viewer and Bici Viewer (kobo-viewer) and of Eco Viewer (eco-viewer):
+   The same block heads the stylesheet of Field and Bici (kobo-viewer) and of Eco Viewer (eco-viewer):
    copied, not shared, so the products stay apart. Change it in both repositories together. Each page brings its own
    colours; the brand is the ink, the hairlines, the small tracked labels, the yellow dot and the way things arrive:
    content rises into place, a rule draws itself, one word turns (inspired by upnorthgroup.eu). */
@@ -54,7 +54,7 @@ body.locked > :not(#gate) { display: none !important; }
   position: fixed; inset: 0; z-index: 50; width: 100vw; display: grid; padding: 76px 24px 24px; overflow: hidden auto; transition: opacity .45s ease;
   background-color: #eadfce; /* the grain is in index.html: stylesheets load nothing */
 }
-html[data-edition="bici"] .gate { --gate-link: #1f5487; } /* Bici Viewer: its blue, dark enough on the paper */
+html[data-edition="bici"] .gate { --gate-link: #1f5487; } /* Bici: its blue, dark enough on the paper */
 .gate.out { opacity: 0; pointer-events: none; }
 /* The land appears from left to right: a window slides in while the drawing inside slides back, so the lines stay
    still. Only transforms, which run smoothly while the page starts behind. */
@@ -62,7 +62,7 @@ html[data-edition="bici"] .gate { --gate-link: #1f5487; } /* Bici Viewer: its bl
 .land svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--soil); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; animation: still 1.6s ease-in-out backwards; }
 .land svg > path { opacity: .3; }
 .land svg > .index { opacity: .5; stroke-width: 2.4; }
-.land svg > .street { opacity: .2; } /* Bici Viewer's blocks: closed shapes read heavier than contour lines */
+.land svg > .street { opacity: .2; } /* Bici's blocks: closed shapes read heavier than contour lines */
 .land svg > .transect { opacity: .8; stroke: var(--orange-dk); stroke-dasharray: 8 10; }
 .land circle { fill: var(--orange); stroke: #fff; }
 .gatebox { position: relative; width: min(340px, 100%); margin: auto; }
@@ -740,7 +740,7 @@ body:not([data-view="project"][data-kind="comboio"]) .bike-data { display: none 
 body[data-view="project"][data-kind="comboio"]:not(.touring) :is(#overview, nav.areas a[href="#overview"]) { display: none !important; }
 body[data-view="project"][data-kind="comboio"] main > section.block.bike-data:not([hidden]) { display: block !important; }
 body[data-view="project"][data-kind="comboio"] nav.areas a.bike-data:not([hidden]) { display: block !important; }
-body[data-kind="comboio"], html[data-edition="bici"] body { --orange: #2a6fb0; --orange-dk: #1f5487; --gold: #9cc3e6; } /* Bici Viewer: blue throughout */
+body[data-kind="comboio"], html[data-edition="bici"] body { --orange: #2a6fb0; --orange-dk: #1f5487; --gold: #9cc3e6; } /* Bici: blue throughout */
 body[data-kind="comboio"] [stroke="#de791c"], html[data-edition="bici"] [stroke="#de791c"] { stroke: var(--orange); }
 body[data-kind="comboio"] [fill="#de791c"], html[data-edition="bici"] [fill="#de791c"] { fill: var(--orange); }
 body[data-kind="comboio"] [stroke="#e7a614"], html[data-edition="bici"] [stroke="#e7a614"] { stroke: var(--gold); }
