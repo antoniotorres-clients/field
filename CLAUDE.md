@@ -1,6 +1,6 @@
-# CLAUDE.md - Field and Bici
+# CLAUDE.md - Field
 
-A companion web app for KoboToolbox in two editions, Field and Bici (repository `kobo-viewer`), built as a
+A companion web app for KoboToolbox, Field (repository `field`, formerly `kobo-viewer`), built as a
 personal proof of concept for one field researcher (anthropology). KoboToolbox does form design and offline collection; this repository adds what it
 lacks: a redundant copy, automatic quality checks, ready-made analysis and an optional AI layer.
 
@@ -28,7 +28,7 @@ This repository is **public**. It holds code only.
 | Hosting | GitHub Pages from `site/` via Actions | `atorresferreira/allroutes` (action versions) |
 | Runtime and tests | Node 22 | `atorresferreira/allroutes` |
 | Kobo relay | Cloudflare Worker `worker/relay.js`, pasted in the dashboard (steps in README) | |
-| Public addresses | Cloudflare Worker `worker/site.js` on the `antoniotorres.eu` zone, routes `/field`, `/bici` and the old `/field-viewer`, `/bici-viewer` and `/kobo-viewer`, each with and without `/*`, pasted in the dashboard (steps in README) | |
+| Public addresses | Cloudflare Worker `worker/site.js` on the `antoniotorres.eu` zone, named `field-site`, routes `/field` and the old `/field-viewer` and `/kobo-viewer`, each with and without `/*`, pasted in the dashboard (steps in README) | |
 | Map | MapLibre GL JS 6.21.0, unmodified npm files in `site/vendor/maplibre-gl/` | npm registry |
 | Font | Lato v25, unmodified Google Fonts files in `site/vendor/lato/`, so the page never contacts Google | Google Fonts |
 | E2E tests | `@playwright/test` (first feature, not installed yet) | `atorresferreira/allroutes` |
@@ -49,9 +49,9 @@ KoboCollect (tablet) --submits--> KoboToolbox EU API <--GET-- Worker relay <--GE
 ```
 
 - The page runs entirely in the browser. GitHub Pages only serves its files.
-- The page's addresses are `https://antoniotorres.eu/field/` and `https://antoniotorres.eu/bici/`: the Worker
+- The page's address is `https://antoniotorres.eu/field/`: the Worker
   `worker/site.js` fetches each file from GitHub Pages (`/kobo-viewer/`, then `/field/` on a 404, so the repository can
-  be renamed) and returns it there, and `/field-viewer`, `/bici-viewer` and `/kobo-viewer` move on to the new address
+  be renamed) and returns it there, and `/field-viewer` and `/kobo-viewer` move on to the new address
   with the rest of the path. It only serves public files; Kobo and the AI providers are never called
   through it.
 - The relay forwards read-only requests to `https://eu.kobotoolbox.org/api/v2/` and adds CORS headers
@@ -87,22 +87,17 @@ KoboCollect (tablet) --submits--> KoboToolbox EU API <--GET-- Worker relay <--GE
   reused unchanged; there is no AI analysis of counts for now. The map shows one point per place, the mean of the `gps`
   of its sessions (the app takes it at the first pedestrian of each session). The survey pages must not change: count
   code stays behind `state.kind === 'count'` and `body[data-kind="count"]`, and the golden test is never re-recorded for it.
-- **Two editions, Field and Bici.** Owner decisions of 2026-12-14, before anyone used the page: the same
-  code serves two pages that never know of each other. Field (`/field`, formerly Field Viewer and Kobo Viewer) is field
-  work in town or in nature: surveys and counts. Bici (`/bici`, formerly Bici Viewer) is bike culture: school bike buses.
-  Each has its own name, login screen, demos, storage in the browser (Field keeps the old names, so nothing stored is
-  lost; `tests/names.test.mjs` fails if a stored name changes) and blue for Bici. `site/js/edition.js` holds all of
-  it; the script `edition` in `site/index.html` reads the address, and markup of one edition carries `data-only`. A project shows on one page only, by the forms of its
-  surveys: bike buses as soon as one is a line or trip form, counts when all are count forms, otherwise surveys
-  (`familyOf` in `kind.js`, `editionUids` in `projects.js`). The Kobo list has no forms, so after listing the page reads
-  each form once per version, behind a spinner, and keeps only its class; a project with a form not read yet shows on
-  neither page. A new product is a recogniser in `kind.js` and a kind in one edition; no type field in the forms.
-- **School bike bus projects.** Owner decision of 2026-12-14, shown only in Bici: a project whose surveys include
-  the line form and the trip form of the `bici` repository (`forms/README.md` is the contract) opens on its own seven sections, in blue:
-  overview, lines, stops, trips, safety, impact and checks. `site/js/kind.js` recognises them by field names only;
-  `bikebus.js` computes, `bikebus-view.js` draws. The survey tabs still open the usual survey analysis. Maps must
-  make sense: each line is drawn as its traced route, linking its stops to the school, and a stop far from the route
-  or a route that does not reach the school is listed to check.
+- **Field and Bici, two repositories.** Owner decisions of 2026-12-14 and 2026-12-16 (task drop-viewer): Field
+  (`/field`, formerly Field Viewer and Kobo Viewer) is field work in town or in nature: surveys and counts. Bici
+  (`/bici`, school bike buses) shared this code as a second edition until 2026-12-16 and now lives in
+  `antoniotorres-clients/bici`, copied from here; shared code diverges from then on. Field keeps its storage names
+  (`tests/names.test.mjs` fails if one changes). `site/js/edition.js` holds Field's name, demos, kinds and storage; the script `edition` in `site/index.html` names it, and its markup
+  carries `data-only`. A project shows on one page only, by the forms of its surveys: bike buses as soon as one is a
+  line or trip form, counts when all are count forms, otherwise surveys (`familyOf` in `kind.js`, `editionUids` in
+  `projects.js`). `kind.js` keeps the bike bus recognisers, or a bike bus project would show here as surveys. The Kobo
+  list has no forms, so after listing the page reads each form once per version, behind a spinner, and keeps only its
+  class; a project with a form not read yet does not show. A new product is a recogniser in `kind.js` and a kind in
+  the edition; no type field in the forms. The relay (`worker/relay.js`) serves both pages and stays here.
 - **Relay instead of direct calls.** Tested on 2026-12-05: the KoboToolbox API returns no
   `Access-Control-Allow-Origin` header, so a browser page on another origin cannot read it. The OpenAI
   and Anthropic APIs both allow browser origins (the Anthropic API needs the
@@ -115,8 +110,8 @@ KoboCollect (tablet) --submits--> KoboToolbox EU API <--GET-- Worker relay <--GE
   matches by question name, only when that name is unique, and keeps removed questions from the form
   versions stored in the browser. It never guesses and never changes the stored copy.
 - **Public address on antoniotorres.eu.** Owner decision of 2026-12-12, before anyone used the page: the browser
-  shows `antoniotorres.eu/field/` and `/bici/` (since 2026-12-16, task drop-viewer; before, `/field-viewer/` and
-  `/bici-viewer/`, and before 2026-12-14 `/kobo-viewer/`) while the repository stays in the client organisation. The domain's DNS moved
+  shows `antoniotorres.eu/field/` (since 2026-12-16, task drop-viewer; before, `/field-viewer/`, and before
+  2026-12-14 `/kobo-viewer/`) while the repository stays in the client organisation. The domain's DNS moved
   from INWX to Cloudflare, so a Worker route can serve the GitHub Pages files there (moving the repository to the
   personal account was refused). The GitHub Pages address moves on to it once per tab (script `address` in
   `site/index.html`), and the relay allows only this origin, because the browser keeps tokens and copies per origin.

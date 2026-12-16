@@ -52,7 +52,7 @@ createServer((req, res) => {
   // Invented projects: the fixture, a second deployed one with the first 12 submissions, an
   // archived one, a roster with household members and coordinates, one with a case for each quality
   // check, a pedestrian count with one record per tap, a school bike bus project with its line and trip forms and no trips
-  // yet (Bici Viewer only, edition.js), and a draft (no data) that "sync all" must skip. MOCK_DELETED=<uid> makes a
+  // yet (Bici's, which Field never lists: edition.js), and a draft (no data) that "sync all" must skip. MOCK_DELETED=<uid> makes a
   // project vanish (absent from the list, 404 on read), as if deleted in Kobo.
   const form = fixture('form.json');
   const subs = fixture('submissions.json');

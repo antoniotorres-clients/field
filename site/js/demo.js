@@ -9,7 +9,6 @@ import { $, $$, el } from './charts.js';
 import { PROVIDERS } from './ai.js';
 import { SCENARIO as SURVEYS } from './demo-data.js';
 import { SCENARIO as COUNTS } from './demo-count.js';
-import { SCENARIO as BIKES } from './demo-bikebus.js';
 import { demoReply } from './demo-replies.js';
 import { formNames, mergePull } from './merge.js';
 import { setView } from './project-view.js';
@@ -27,7 +26,7 @@ const wait = (ms) => new Promise((done) => { setTimeout(done, ms); });
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // The studies of this edition (edition.js) are in the demo, as the projects of one account. The one chosen opens, with
 // its visit.
-const SCENARIOS = Object.fromEntries(Object.entries({ survey: SURVEYS, count: COUNTS, bikebus: BIKES }).filter(([kind]) => EDITION.demos.includes(kind)));
+const SCENARIOS = Object.fromEntries(Object.entries({ survey: SURVEYS, count: COUNTS }).filter(([kind]) => EDITION.demos.includes(kind)));
 const FIRST = SCENARIOS[EDITION.demos[0]];
 let scenario = FIRST;
 
