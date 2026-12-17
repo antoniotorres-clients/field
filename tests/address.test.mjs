@@ -56,5 +56,16 @@ test('without session storage the page stays rather than risk a loop', () => {
 
 test('the share preview names the public address and its image is served there', () => {
   assert.match(page, /<meta property="og:url" content="https:\/\/antoniotorres\.eu\/field\/">/);
-  assert.match(page, /<meta property="og:image" content="https:\/\/antoniotorres\.eu\/field\/share\.png">/);
+  assert.match(page, /<meta property="og:image" content="https:\/\/antoniotorres\.eu\/field\/share\.png\?v=\d+">/);
+  assert.match(page, /<link rel="canonical" href="https:\/\/antoniotorres\.eu\/field\/">/);
+});
+
+test('the share card says the same on every network', () => {
+  const meta = (attr, key) => page.match(new RegExp(`<meta ${attr}="${key}" content="([^"]*)">`))?.[1];
+  assert.equal(meta('name', 'twitter:card'), 'summary_large_image');
+  for (const key of ['title', 'description', 'image', 'image:alt']) {
+    assert.ok(meta('property', `og:${key}`), `og:${key} is missing`);
+    assert.equal(meta('name', `twitter:${key}`), meta('property', `og:${key}`), `twitter:${key} differs`);
+  }
+  assert.equal(meta('name', 'description'), meta('property', 'og:description'));
 });
