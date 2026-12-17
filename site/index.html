@@ -28,17 +28,24 @@ document.documentElement.setAttribute('data-edition', 'field');
 })(location, sessionStorage);
 </script>
 <!-- Preview shown when the address is shared (WhatsApp, Teams). The image address must be absolute; it is the public
-     one, which keeps working when the repository is renamed. -->
+     one, which keeps working when the repository is renamed. Raise ?v= whenever share.png changes, or Facebook and
+     WhatsApp keep showing the old image they cached. -->
+<meta name="description" content="Automatic analysis of KoboToolbox surveys and counts">
+<link rel="canonical" href="https://antoniotorres.eu/field/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://antoniotorres.eu/field/">
 <meta property="og:title" content="Field">
 <meta property="og:description" content="Automatic analysis of KoboToolbox surveys and counts">
-<meta property="og:image" content="https://antoniotorres.eu/field/share.png">
+<meta property="og:image" content="https://antoniotorres.eu/field/share.png?v=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Field, over a contour map with a dashed line of sampling points">
+<meta property="og:image:alt" content="Field, automatic analysis of surveys and counts, over a contour map with a dashed line of sampling points">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Field">
+<meta name="twitter:description" content="Automatic analysis of KoboToolbox surveys and counts">
+<meta name="twitter:image" content="https://antoniotorres.eu/field/share.png?v=2">
+<meta name="twitter:image:alt" content="Field, automatic analysis of surveys and counts, over a contour map with a dashed line of sampling points">
 <link rel="stylesheet" href="vendor/lato/lato.css">
 <link rel="stylesheet" href="css/app.css">
 </head>

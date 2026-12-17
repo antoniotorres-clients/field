@@ -8,8 +8,10 @@ const site = new URL('../site/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, site), 'utf8');
 
 test('index.html loads only the two local files that the deploy step renames, the icons and vendor files', () => {
-  // Links that open another site load nothing into the page, so they are left out.
-  const page = read('index.html').replace(/<a href="https:[/]{2}[^"]*" target="_blank" rel="noopener noreferrer">/g, '');
+  // Links that open another site, and the canonical address, load nothing into the page, so they are left out.
+  const page = read('index.html')
+    .replace(/<a href="https:[/]{2}[^"]*" target="_blank" rel="noopener noreferrer">/g, '')
+    .replace(/<link rel="canonical" href="https:[/]{2}[^"]*">/, '');
   const addresses = [...page.matchAll(/\b(?:href|src)\s*=\s*["']([^"']*)["']/g)].map((m) => m[1]).filter((a) => !a.startsWith('#'));
   const vendor = addresses.filter((a) => a.startsWith('vendor/'));
   // The icons sit next to index.html, outside the renamed folders.
@@ -19,7 +21,7 @@ test('index.html loads only the two local files that the deploy step renames, th
 });
 
 test('the image shown when the link is shared exists at its public address', () => {
-  const image = read('index.html').match(/<meta property="og:image" content="https:[/]{2}antoniotorres\.eu\/field\/([^"]+)">/);
+  const image = read('index.html').match(/<meta property="og:image" content="https:[/]{2}antoniotorres\.eu\/field\/([^"?]+)(?:\?v=\d+)?">/);
   assert.ok(image && existsSync(new URL(image[1], site)));
 });
 
