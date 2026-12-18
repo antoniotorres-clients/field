@@ -23,7 +23,7 @@ html[data-edition="field"] [data-only]:not([data-only~="field"]) { display: none
    The same block heads the stylesheet of Field (field), Bici (bici) and Eco (eco): copied, not shared, so the products
    stay apart. Change it in all three repositories together. Each page brings its own
    colours; the brand is the ink, the hairlines, the small tracked labels, the yellow dot and the way things arrive:
-   content rises into place, a rule draws itself, one word turns (inspired by upnorthgroup.eu). */
+   content rises into place, a rule draws itself, one word turns. */
 :root {
   --at-ink: #3a3633; --at-ink-2: #6f665d; --at-hair: rgba(58, 54, 51, .2);
   --at-dot: #fff100; --at-dot-line: #e3d400;
