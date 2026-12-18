@@ -1,4 +1,4 @@
-// Names that never change (the hub README, "Names that never change"): browsers keep tokens, keys and local copies
+// Names that never change (the private hub, "Names that never change"): browsers keep tokens, keys and local copies
 // under them, so renaming one hides what is already there, with no error. The pages may be renamed; these may not.
 // If one of these assertions fails, the change is wrong, not the test.
 import { test } from 'node:test';

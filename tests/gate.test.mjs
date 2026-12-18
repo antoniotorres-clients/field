@@ -19,9 +19,9 @@ test('the login fields have no name, so they never end up in an address', () => 
 });
 
 test('the hash depends on user, password and salt; the user name ignores case and outer spaces', async () => {
-  const hash = await digest('maria', 'Invented-1', 'salt');
+  const hash = await digest('maria', 'Fictional-1', 'salt');
   assert.match(hash, /^[0-9a-f]{64}$/);
   assert.match(LOGIN.hash, /^[0-9a-f]{64}$/);
-  assert.equal(await digest(' Maria ', 'Invented-1', 'salt'), hash);
-  for (const other of [['joana', 'Invented-1', 'salt'], ['maria', 'invented-1', 'salt'], ['maria', 'Invented-1', 'other']]) assert.notEqual(await digest(...other), hash);
+  assert.equal(await digest(' Maria ', 'Fictional-1', 'salt'), hash);
+  for (const other of [['joana', 'Fictional-1', 'salt'], ['maria', 'fictional-1', 'salt'], ['maria', 'Fictional-1', 'other']]) assert.notEqual(await digest(...other), hash);
 });

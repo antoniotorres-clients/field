@@ -3,15 +3,13 @@
 // GitHub Pages publishes the page at antoniotorres-clients.github.io/<repository>/. This Worker serves those same files
 // at antoniotorres.eu/field, so the browser keeps showing antoniotorres.eu. It only serves the public files of the page:
 // Kobo and the AI providers are called by the browser directly, never through here. It stores nothing and logs nothing.
-// Bici, which shared this Worker until 2026-12-16, has its own (bici-site, in the bici repository).
 //
-// The repository is kobo-viewer and becomes field: GitHub Pages does not redirect after a rename, so each file is asked
-// at the current path first and at the next one when the first answers 404. Either order of rename and paste works.
+// Each file is asked at the first path of PAGES_BASES, then at the next one when that answers 404.
 //
 // The old addresses move on to the new ones with the rest of the path, so links shared before keep working: 302 while
 // the change is recent (a browser keeps a 301 for ever, which would loop if it were reverted).
 //
-// Deploy: paste this file into the Worker in the Cloudflare dashboard and add its routes (see README).
+// Deploy: paste this file into the Worker in the Cloudflare dashboard and add its routes.
 
 export const PAGES_ORIGIN = 'https://antoniotorres-clients.github.io';
 export const PAGES_BASES = ['/kobo-viewer', '/field'];

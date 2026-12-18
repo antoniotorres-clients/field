@@ -9,7 +9,7 @@ const DB_NAME = EDITION.db;
 const DB_VERSION = 1;
 let dbPromise = null;
 
-// The demo keeps its invented data in memory (demo.js). Called before anything opens the real database.
+// The demo keeps its fictional data in memory (demo.js). Called before anything opens the real database.
 export function useDb(db) { dbPromise = Promise.resolve(db); }
 
 function req(r) {

@@ -1,5 +1,5 @@
 // The demo for visitors without an account: it must never touch the real storage, Kobo or an AI provider, it must
-// exist only behind the login screen, and its invented study must have something to show at every stop.
+// exist only behind the login screen, and its fictional study must have something to show at every stop.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';

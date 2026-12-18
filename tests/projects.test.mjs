@@ -66,20 +66,20 @@ test('offline, an active survey shows the submissions of its local copy', () => 
 
 const asset = (uid, name, last = null, status = 'deployed') => ({ uid, name, deployment_status: status, deployment__submission_count: last ? 5 : 0, deployment__last_submission_time: last });
 const many = classifySurveys([
-  asset('new1', 'T30001 Huambo - Escolas'),
-  asset('home', 'T25012 Menongue - Agregado familiar', '2026-12-01T09:00:00Z'),
+  asset('new1', 'T30001 Porto - Escolas'),
+  asset('home', 'T12345 Lisboa - Agregado familiar', '2026-12-01T09:00:00Z'),
   asset('loose1', 'Água na aldeia', '2026-03-06T15:00:00Z'),
-  asset('group', 'T25012 Menongue - Grupo de mulheres', '2026-12-03T09:00:00Z'),
+  asset('group', 'T12345 Lisboa - Grupo de mulheres', '2026-12-03T09:00:00Z'),
   asset('loose2', 'Saúde T2', '2026-12-07T09:00:00Z'),
-  asset('test', 'TEST - T25012 Menongue - Agregado familiar', '2026-12-05T09:00:00Z'),
-  asset('arch', 'T25012 Menongue - Água antiga', '2026-12-06T09:00:00Z', 'archived'),
-  asset('draft', 'T25012 ideias', null, 'draft'),
+  asset('test', 'TEST - T12345 Lisboa - Agregado familiar', '2026-12-05T09:00:00Z'),
+  asset('arch', 'T12345 Lisboa - Água antiga', '2026-12-06T09:00:00Z', 'archived'),
+  asset('draft', 'T12345 ideias', null, 'draft'),
 ], []);
 const shape = (groups) => groups.map((g) => [g.state ?? g.project?.name ?? null, g.surveys.map((s) => s.uid)]);
 
 test('active surveys are grouped by project, the newest submission first and those without a project last', () => {
   const g = surveyGroups(many);
-  assert.deepEqual(shape(g.active), [['TEST - T25012 Menongue', ['test']], ['T25012 Menongue', ['home', 'group']], ['T30001 Huambo', ['new1']], [null, ['loose2', 'loose1']]]);
+  assert.deepEqual(shape(g.active), [['TEST - T12345 Lisboa', ['test']], ['T12345 Lisboa', ['home', 'group']], ['T30001 Porto', ['new1']], [null, ['loose2', 'loose1']]]);
   assert.deepEqual(shape(g.other), [['archived', ['arch']], ['draft', ['draft']]]);
   assert.deepEqual(g.active[1].surveys.map((s) => s.title), ['Agregado familiar', 'Grupo de mulheres']);
 });
@@ -87,14 +87,14 @@ test('active surveys are grouped by project, the newest submission first and tho
 test('the search ignores accents and case, needs every word and covers the other surveys', () => {
   const g = surveyGroups(many, 'AGUA');
   assert.deepEqual([shape(g.active), shape(g.other)], [[[null, ['loose1']]], [['archived', ['arch']]]]);
-  assert.deepEqual(shape(surveyGroups(many, 'mulheres t25012').active), [['T25012 Menongue', ['group']]]);
+  assert.deepEqual(shape(surveyGroups(many, 'mulheres t12345').active), [['T12345 Lisboa', ['group']]]);
   assert.deepEqual(surveyGroups(many, 'xyz'), { active: [], other: [] });
 });
 
 test('the tabs of a project are its surveys with data in Kobo, by title, and never those of another project', () => {
   const tabs = (key, list = many) => projectMembers(list, key).map((s) => s.uid);
-  assert.deepEqual(tabs('t25012'), ['home', 'arch', 'group']);
-  assert.deepEqual(tabs('test t25012'), ['test']);
+  assert.deepEqual(tabs('t12345'), ['home', 'arch', 'group']);
+  assert.deepEqual(tabs('test t12345'), ['test']);
   assert.deepEqual([tabs(undefined), tabs('t99999')], [[], []]);
   const one = (uid, status) => ({ ...asset(uid, `T40001 Lobito - ${uid}`), deployment_status: status });
   const copy = { uid: 'gone', name: 'T40001 Lobito - gone', savedAt: 't0' };
@@ -104,19 +104,19 @@ test('the tabs of a project are its surveys with data in Kobo, by title, and nev
 
 test('a project is a T and its digits, and the rest of the name is the survey', () => {
   const read = (name) => { const { project, title } = surveyTitle(name); return [project?.key ?? null, project?.name ?? null, title]; };
-  assert.deepEqual(read('T25012 Menongue - Agregado familiar'), ['t25012', 'T25012 Menongue', 'Agregado familiar']);
-  assert.deepEqual(read('t25012 Menongue – Grupo A - manhã'), ['t25012', 't25012 Menongue', 'Grupo A - manhã']);
-  assert.deepEqual(read('T25012 - Agregado familiar'), ['t25012', 'T25012', 'Agregado familiar']);
-  assert.deepEqual(read('T25012_Agregado familiar'), ['t25012', 'T25012', 'Agregado familiar']);
-  assert.deepEqual(read('TEST - T25012 Agregado'), ['test t25012', 'TEST - T25012', 'Agregado']);
-  assert.deepEqual(read('T25012'), ['t25012', 'T25012', 'T25012']);
-  for (const name of ['Escola T1 - alunos', 'AT25012 x', 'T25012b x', 'Saúde']) assert.deepEqual(read(name), [null, null, name]);
+  assert.deepEqual(read('T12345 Lisboa - Agregado familiar'), ['t12345', 'T12345 Lisboa', 'Agregado familiar']);
+  assert.deepEqual(read('t12345 Lisboa – Grupo A - manhã'), ['t12345', 't12345 Lisboa', 'Grupo A - manhã']);
+  assert.deepEqual(read('T12345 - Agregado familiar'), ['t12345', 'T12345', 'Agregado familiar']);
+  assert.deepEqual(read('T12345_Agregado familiar'), ['t12345', 'T12345', 'Agregado familiar']);
+  assert.deepEqual(read('TEST - T12345 Agregado'), ['test t12345', 'TEST - T12345', 'Agregado']);
+  assert.deepEqual(read('T12345'), ['t12345', 'T12345', 'T12345']);
+  for (const name of ['Escola T1 - alunos', 'AT12345 x', 'T12345b x', 'Saúde']) assert.deepEqual(read(name), [null, null, name]);
 });
 
 test('surveys of one project that name different places share the code', () => {
-  const { active } = classifySurveys([asset('a', 'T25012 Menongue - Famílias'), asset('b', 'T25012 Cuito - Famílias'), asset('c', 'T25012 Escolas')], []);
+  const { active } = classifySurveys([asset('a', 'T12345 Lisboa - Famílias'), asset('b', 'T12345 Braga - Famílias'), asset('c', 'T12345 Escolas')], []);
   assert.deepEqual(Object.fromEntries(active.map((s) => [s.uid, [s.project.name, s.title]])),
-    { a: ['T25012', 'Menongue - Famílias'], b: ['T25012', 'Cuito - Famílias'], c: ['T25012', 'Escolas'] });
+    { a: ['T12345', 'Lisboa - Famílias'], b: ['T12345', 'Braga - Famílias'], c: ['T12345', 'Escolas'] });
 });
 
 test('the last arrival is the newest _submission_time, read as UTC', () => {

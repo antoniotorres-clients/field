@@ -1,4 +1,4 @@
-// Downloads in pages from a simulated Kobo. All data is invented.
+// Downloads in pages from a simulated Kobo. All data is fictional.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { KoboClient } from '../site/js/kobo.js';

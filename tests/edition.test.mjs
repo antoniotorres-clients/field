@@ -1,5 +1,5 @@
 // Field (site/js/edition.js). Bici shared this code until 2026-12-16 and has its own repository now: this one publishes
-// Field only, keeps Field's storage, shows no bike bus project and offers only Field's demos. All data is invented.
+// Field only, keeps Field's storage, shows no bike bus project and offers only Field's demos. All data is fictional.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -60,7 +60,7 @@ test('each form has its class, and a project its family', () => {
 
 test('Field shows surveys and counts, never a bike bus project, and nothing while a form is not read', () => {
   const items = [
-    { uid: 'a1', name: 'T25012 Menongue - Agregado' }, { uid: 'a2', name: 'T25012 Menongue - Grupo focal' },
+    { uid: 'a1', name: 'T12345 Lisboa - Agregado' }, { uid: 'a2', name: 'T12345 Lisboa - Grupo focal' },
     { uid: 'b1', name: 'T26001 Escola Alfa - Linhas' }, { uid: 'b2', name: 'T26001 Escola Alfa - Viagens' }, { uid: 'b3', name: 'T26001 Escola Alfa - Famílias' },
     { uid: 'c1', name: 'T26002 Baixa - Contagem norte' }, { uid: 'c2', name: 'T26002 Baixa - Contagem sul' },
     { uid: 'd1', name: 'Inquérito sem código' }, { uid: 'e1', name: 'Linhas sem código' },

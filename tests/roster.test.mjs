@@ -1,4 +1,4 @@
-// Repeat groups and map data against the invented roster fixture (8 households, 19 people).
+// Repeat groups and map data against the fictional roster fixture (8 households, 19 people).
 // Expected values are counted by hand from tests/fixtures/roster-submissions.json.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

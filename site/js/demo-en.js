@@ -1,4 +1,4 @@
-// English texts of the demo: the visit (demo.js), the invented studies (demo-data.js, demo-count.js) and the replies
+// English texts of the demo: the visit (demo.js), the fictional studies (demo-data.js, demo-count.js) and the replies
 // that stand in for the AI (demo-replies.js). Loaded only with them. The page's own rules read the questions of the study, so a question
 // keeps the words they look for: "benefits", "concerns", "Number of women", "assessment of". Village names stay as they are.
 import { addTexts } from './i18n.js';
@@ -6,7 +6,7 @@ import { addTexts } from './i18n.js';
 export const DEMO_EN = {
   /* ---------- bar and walk ---------- */
   'Queres usar isto no teu trabalho?': 'Would you like to use this in your work?',
-  'Demonstração com dados fictícios': 'Demo with invented data',
+  'Demonstração com dados fictícios': 'Demo with fictional data',
   'Demonstração': 'Demo',
   'Repetir visita': 'Repeat tour',
   'Agregados': 'Households',

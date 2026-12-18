@@ -1,4 +1,4 @@
-// Unusual values, and percentages that round to everyone or no one. All data is invented.
+// Unusual values, and percentages that round to everyone or no one. All data is fictional.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { percent } from '../site/js/analysis.js';

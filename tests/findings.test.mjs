@@ -1,4 +1,4 @@
-// Key results on an invented form. Expected values are worked out by hand from the rules below.
+// Key results on a fictional form. Expected values are worked out by hand from the rules below.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseForm, sectionTitle } from '../site/js/form.js';

@@ -1,6 +1,6 @@
 {
   "uid": "aTestForm01",
-  "name": "Household survey (invented test data)",
+  "name": "Household survey (fictional test data)",
   "asset_type": "survey",
   "deployment_status": "deployed",
   "deployment__submission_count": 30,

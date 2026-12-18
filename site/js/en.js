@@ -38,7 +38,7 @@ export const EN = {
   /* ---------- index.html: sections ---------- */
   'Escolhe um projeto para veres os seus inquéritos. A pesquisa também abre um inquérito diretamente.': 'Choose a project to see its surveys. The search also opens a survey directly.',
   'Pesquisar projetos e inquéritos': 'Search projects and surveys',
-  'Para juntares inquéritos num projeto, começa o nome de cada um, no KoboToolbox, pelo código do projeto: T25012, por exemplo.': 'To group surveys into a project, start the name of each one, in KoboToolbox, with the project code: T25012, for example.',
+  'Para juntares inquéritos num projeto, começa o nome de cada um, no KoboToolbox, pelo código do projeto: T12345, por exemplo.': 'To group surveys into a project, start the name of each one, in KoboToolbox, with the project code: T12345, for example.',
   'Ligar ao KoboToolbox': 'Connect to KoboToolbox',
   'com cópia neste computador': 'with a copy on this computer',
   'Inquéritos arquivados, apagados e rascunhos': 'Archived, deleted and draft surveys',

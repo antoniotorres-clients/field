@@ -1,4 +1,4 @@
-// Form parsing and analysis against invented fixtures. Expected values are worked out by hand
+// Form parsing and analysis against fictional fixtures. Expected values are worked out by hand
 // from the rules used to build tests/fixtures (see the comments next to each expectation).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

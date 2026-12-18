@@ -1,4 +1,4 @@
-// Local stand-in for the relay + KoboToolbox, serving the invented fixtures.
+// Local stand-in for the relay + KoboToolbox, serving the fictional fixtures.
 // Lets the page be exercised end to end without any real account or data.
 //
 //   node tests/mock-kobo.mjs [port]      (default 8787)
@@ -28,7 +28,7 @@ function send(res, status, body, origin) {
 }
 
 // The count as the app will send it with a location: a gps per session, taken at the first pedestrian counted.
-// Invented places a few hundred metres apart, with a few metres of noise. The fixtures themselves stay without it.
+// Fictional places a few hundred metres apart, with a few metres of noise. The fixtures themselves stay without it.
 const PLACES = { 'Sample square': [38.7139, -9.1394], 'Test street': [38.7108, -9.1365] };
 function withGps(given) {
   if (Array.isArray(given)) {
@@ -49,7 +49,7 @@ createServer((req, res) => {
   if (!/^Token [A-Za-z0-9]+$/.test(req.headers.authorization || '')) return send(res, 401, { detail: 'Invalid token.' }, origin);
 
   const url = new URL(req.url, `http://localhost:${port}`);
-  // Invented projects: the fixture, a second deployed one with the first 12 submissions, an
+  // Fictional projects: the fixture, a second deployed one with the first 12 submissions, an
   // archived one, a roster with household members and coordinates, one with a case for each quality
   // check, a pedestrian count with one record per tap, a school bike bus project with its line and trip forms and no trips
   // yet (Bici's, which Field never lists: edition.js), and a draft (no data) that "sync all" must skip. MOCK_DELETED=<uid> makes a
@@ -58,13 +58,13 @@ createServer((req, res) => {
   const subs = fixture('submissions.json');
   const assets = [
     { asset: { ...form, has_deployment: true }, data: subs },
-    { asset: { ...form, uid: 'aTestForm02', name: 'Second test project (invented)', has_deployment: true, deployment__submission_count: 12 }, data: subs.slice(0, 12) },
-    { asset: { ...form, uid: 'aTestArch04', name: 'Archived test project (invented)', has_deployment: true, deployment_status: 'archived', deployment__submission_count: 8 }, data: subs.slice(0, 8) },
+    { asset: { ...form, uid: 'aTestForm02', name: 'Second test project (fictional)', has_deployment: true, deployment__submission_count: 12 }, data: subs.slice(0, 12) },
+    { asset: { ...form, uid: 'aTestArch04', name: 'Archived test project (fictional)', has_deployment: true, deployment_status: 'archived', deployment__submission_count: 8 }, data: subs.slice(0, 8) },
     { asset: fixture('roster-form.json'), data: fixture('roster-submissions.json') },
     { asset: fixture('quality-form.json'), data: fixture('quality-submissions.json') },
     { asset: withGps(fixture('count-form.json')), data: withGps(fixture('count-submissions.json')) },
     ...['bikebus-line-form.json', 'bikebus-trip-form.json'].map((name) => ({ asset: { ...fixture(name), has_deployment: true, deployment_status: 'deployed', deployment__submission_count: 0 }, data: [] })),
-    { asset: { ...form, uid: 'aTestDraft03', name: 'Draft project (invented)', has_deployment: false, deployment_status: 'draft', deployment__submission_count: 0 }, data: null },
+    { asset: { ...form, uid: 'aTestDraft03', name: 'Draft project (fictional)', has_deployment: false, deployment_status: 'draft', deployment__submission_count: 0 }, data: null },
   ];
   const deleted = new Set(String(process.env.MOCK_DELETED || '').split(',').filter(Boolean));
   for (let i = assets.length - 1; i >= 0; i--) if (deleted.has(assets[i].asset.uid)) assets.splice(i, 1);

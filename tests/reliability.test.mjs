@@ -1,4 +1,4 @@
-// Cases that once gave wrong results or a wrong reading of right ones. All data is invented.
+// Cases that once gave wrong results or a wrong reading of right ones. All data is fictional.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseForm } from '../site/js/form.js';

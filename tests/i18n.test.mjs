@@ -1,5 +1,5 @@
 // The page in other languages: every text has a translation, and the language never changes the figures, the data sent
-// to the AI or what makes a kept analysis say that the data changed. All data is invented.
+// to the AI or what makes a kept analysis say that the data changed. All data is fictional.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

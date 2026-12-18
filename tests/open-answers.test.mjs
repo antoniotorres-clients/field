@@ -1,5 +1,5 @@
 // What leaves the browser for an AI provider, and how its reply is turned into figures and quotes.
-// All people are invented.
+// All people are fictional.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -115,7 +115,7 @@ test('in group sessions, notes on a topic are answers and the observations of th
     { type: 'begin_group', name: 'p', label: 'Participantes' }, ...fields.map(text), { type: 'end_group' },
     { type: 'begin_group', name: 'x', label: 'Fecho e observações do/a facilitador/a' }, text(['x_next', 'Que temas faltou aprofundar?']), { type: 'end_group' },
   ] } });
-  const session = Object.fromEntries(group.questions.map((q) => [q.path, 'Uma frase inventada do grupo']));
+  const session = Object.fromEntries(group.questions.map((q) => [q.path, 'Uma frase fictícia do grupo']));
   assert.deepEqual(openQuestions([session], group).map((o) => o.question.name), ['k2_notes', 'k3_land_notes', 'k4']);
 });
 

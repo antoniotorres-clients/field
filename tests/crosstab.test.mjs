@@ -1,4 +1,4 @@
-// Crosstabs and their test, against published or hand-computed values. All survey answers are invented.
+// Crosstabs and their test, against published or hand-computed values. All survey answers are fictional.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

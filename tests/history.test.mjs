@@ -1,4 +1,4 @@
-// A form that changed during data collection. All data is invented.
+// A form that changed during data collection. All data is fictional.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyse, analyseRepeats } from '../site/js/analysis.js';

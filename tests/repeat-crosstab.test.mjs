@@ -1,5 +1,5 @@
 // Crosstabs of the records of one repeat group: the people of a household, the pedestrians of a count session.
-// Expected values are counted by hand or straight from the invented fixtures. All data is invented.
+// Expected values are counted by hand or straight from the fictional fixtures. All data is fictional.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -48,7 +48,7 @@ test('deliveries sent with gender "na", as the counter app will send them, are a
 
 test('only select_one questions of the same group with more than one answer, never others', () => {
   const choose = (name, list) => ({ type: 'select_one', select_from_list_name: list, name, label: name });
-  const form = parseForm({ name: 'Inventado', content: {
+  const form = parseForm({ name: 'Fictício', content: {
     survey: [
       choose('region', 'yn'),
       { type: 'begin_repeat', name: 'p', label: 'Pessoas' },
