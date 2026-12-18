@@ -1,4 +1,4 @@
-// The project overview: facts read from the texts of invented forms, and answers compared between surveys.
+// The project overview: facts read from the texts of fictional forms, and answers compared between surveys.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseForm } from '../site/js/form.js';
@@ -28,9 +28,9 @@ const mixed = session('Comunidade', [q('integer', 'w', 'Número de mulheres'), q
 const women = session('Grupo de mulheres', [q('integer', 'n', 'Número de participantes')], 'fear2');
 
 const at = (day, from, to) => ({ start: `2026-03-${day}T${from}:00Z`, end: `2026-03-${day}T${to}:00Z`, _submission_time: `2026-03-${day}T20:00:00` });
-const home = (day, loc, sex, fear, staff = 'E1') => ({ ...at(day, '09:00', '09:30'), 'a/enum': staff, 'a/mun': 'Menongue', 'a/loc': loc, 'a/area': 'area2', 'a/ok': 'yn1', 'm/sex': sex, 'm/src': 'src1', 'm/fear': fear });
+const home = (day, loc, sex, fear, staff = 'E1') => ({ ...at(day, '09:00', '09:30'), 'a/enum': staff, 'a/mun': 'Lisboa', 'a/loc': loc, 'a/area': 'area2', 'a/ok': 'yn1', 'm/sex': sex, 'm/src': 'src1', 'm/fear': fear });
 const homeSubs = [home('02', 'Aldeia Nova', 'sex1', 'fear1'), home('02', 'aldeia  nova', 'sex1', 'fear1', 'e1'), home('05', 'Bairro Sul', 'sex2', 'fear2', 'E2'),
-  { ...at('06', '09:00', '09:01'), 'a/enum': 'E2', 'a/mun': 'Menongue', 'a/loc': 'Bairro Sul', 'a/ok': 'yn2' }];
+  { ...at('06', '09:00', '09:01'), 'a/enum': 'E2', 'a/mun': 'Lisboa', 'a/loc': 'Bairro Sul', 'a/ok': 'yn2' }];
 const talk = (day, loc, counts, fear) => ({ ...at(day, '10:00', '12:00'), 's/fac': 'F1', 's/loc': loc, 's/lang': 'lang1 lang2', 's/int': 'yn1', 'p/lead': 'lead1', 'k/fear': fear, ...counts });
 const mixedSubs = [talk('03', 'Aldeia Nova', { 'p/w': '6', 'p/m': '4', 'p/y': '5' }, 'fear1 fear3'), talk('05', 'Aldeia Nova', {}, 'fear1')];
 const womenSubs = [talk('05', 'Bairro Sul', { 'p/n': '8' }, 'fear21')];
@@ -55,7 +55,7 @@ test('days, hours, team and languages', () => {
 test('places are matched between surveys, ignoring case and spaces', () => {
   const { places } = projectOverview(all);
   assert.deepEqual(places.list, [{ label: 'Aldeia Nova', counts: [2, 2, 0], area: 'Rural' }, { label: 'Bairro Sul', counts: [1, 0, 1], area: 'Rural' }]);
-  assert.deepEqual([places.noun, places.municipalities, places.without], ['bairro aldeia', ['Menongue'], null]);
+  assert.deepEqual([places.noun, places.municipalities, places.without], ['bairro aldeia', ['Lisboa'], null]);
 });
 
 test('the study comes from the consent text, and a text without one gives nothing', () => {

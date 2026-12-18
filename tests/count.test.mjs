@@ -1,5 +1,5 @@
 // Figures of a Field Counter count project (count.js): taps, not submissions; rates per hour of counting; the phone's
-// own clock; continued and short sessions; several count surveys added up. All data is invented.
+// own clock; continued and short sessions; several count surveys added up. All data is fictional.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,7 +8,7 @@ import { countFigures } from '../site/js/count.js';
 const subs = JSON.parse(readFileSync(new URL('./fixtures/count-submissions.json', import.meta.url), 'utf8'));
 const asMap = (list) => Object.fromEntries(list.map((x) => [x.code, x.n]));
 
-// One session of invented taps: n taps from `start`, one every 10 seconds, alternating as given.
+// One session of fictional taps: n taps from `start`, one every 10 seconds, alternating as given.
 function session(id, { start, minutes, location = 'Praça Teste', enumerator = 'Ana Exemplo', weather = 'sunny', n = 6, total = n, zones = ['inside', 'outside'], genders = ['female', 'male'], ages = ['adult'], notes } = {}) {
   const at = Date.parse(start);
   const offset = start.slice(-6);

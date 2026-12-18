@@ -1,4 +1,4 @@
-// Quality checks against an invented fixture of 14 interviews, with one case for each check and one
+// Quality checks against a fictional fixture of 14 interviews, with one case for each check and one
 // look-alike that must not be flagged.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

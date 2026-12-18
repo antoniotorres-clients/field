@@ -1,4 +1,4 @@
-// The demo for visitors without an account, opened from the login screen (gate.js): the real page with invented
+// The demo for visitors without an account, opened from the login screen (gate.js): the real page with fictional
 // studies and a guided visit. Its markup is built here, so it exists only inside the demo. This file is the engine and
 // knows no kind of data: each study is a scenario (SCENARIO in demo-data.js) with its surveys, its splash and its stops.
 //

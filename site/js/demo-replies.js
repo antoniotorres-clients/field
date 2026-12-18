@@ -1,4 +1,4 @@
-// The replies that stand in for the AI in the demo, written by hand for the invented study of demo-data.js. They
+// The replies that stand in for the AI in the demo, written by hand for the fictional study of demo-data.js. They
 // cite the results as the AI does, by the references found in the request, so every figure shown is still computed
 // by the page. Loaded only by demo.js. Pure functions: no DOM, no network.
 import { OPEN, PROJECT } from './demo-data.js';

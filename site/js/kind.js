@@ -1,7 +1,7 @@
 // What kind of project the page shows: surveys, Field Counter counts or school bike buses. Pure: no DOM, no network.
 // A form is recognised by the field names it sends, never by its labels, which change with the language: the Field
 // Counter app (field-counter docs, KB-03), and the line and trip forms of school bike buses (bici repository,
-// forms/README.md, contract 1). Extra fields are allowed; one missing field makes it a survey, so any doubt keeps the
+// the bike bus contract, version 1). Extra fields are allowed; one missing field makes it a survey, so any doubt keeps the
 // page as it is.
 const SESSION = ['session_id', 'app_version', 'total_inside', 'total_outside'];
 const TAP = ['events/zone', 'events/gender', 'events/age'];

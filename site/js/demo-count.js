@@ -1,4 +1,4 @@
-// The invented count study of the demo: one Field Counter survey as the Kobo API would return it, and its visit.
+// The fictional count study of the demo: one Field Counter survey as the Kobo API would return it, and its visit.
 // The form has the field names of the app, so the page itself classifies it as a count (kind.js) and opens the count
 // screen; this file only supplies data and words. Places, teams, notes and figures are made up, and the seed is fixed,
 // so only the dates change: the counting always ended yesterday. Loaded only by demo.js. Pure: no DOM, no network.
@@ -119,7 +119,7 @@ export const SCENARIO = {
   stops: [
     { view: 'count', title: tx`O contexto: a Baixa devolvida aos peões`,
       text: tx`Está em estudo alargar a zona pedonal da Baixa, da Rua Augusta à Praça da Figueira e ao Rossio. O estudo de mobilidade tem de caracterizar a situação de referência, ou seja, quem anda hoje a pé na Baixa, por onde e a que horas. Para o saber, são precisos dois passos: contar os peões no terreno e, depois, analisar os dados.` },
-    // Screenshots of the Field Counter app, taken on a phone with invented data. Paths are from index.html, outside
+    // Screenshots of the Field Counter app, taken on a phone with fictional data. Paths are from index.html, outside
     // the folders that the deploy renames; the size keeps the card from jumping while they load.
     { view: 'count', title: tx`Primeiro, no terreno: a app de contagem`,
       text: tx`O primeiro passo foi no terreno. Durante três dias, três equipas contaram os peões em três pontos com a app Field Counter, de preferência num tablet, pelo ecrã maior, ou num telemóvel. Cada peão é um toque, com zona, género e idade, guardado no momento, mesmo sem rede. As sessões foram enviadas para o KoboToolbox e a recolha terminou. Segue-se o segundo passo: a análise, toda aqui no Field, sem configurar nada.`,

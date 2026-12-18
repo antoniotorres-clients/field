@@ -1,4 +1,4 @@
-// Project kind: only the Field Counter form is a count; every survey the page knows stays a survey. All data is invented.
+// Project kind: only the Field Counter form is a count; every survey the page knows stays a survey. All data is fictional.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

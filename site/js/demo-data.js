@@ -1,4 +1,4 @@
-// The invented survey study of the demo: three surveys as the Kobo API would return them, and the replies that stand in
+// The fictional survey study of the demo: three surveys as the Kobo API would return them, and the replies that stand in
 // for the AI (demo-replies.js). Places, people, answers and figures are made up. The seed is fixed, so only the
 // dates change: the fieldwork always ended yesterday. Loaded only by demo.js, which reads SCENARIO at the end.
 // Pure: no DOM, no network.

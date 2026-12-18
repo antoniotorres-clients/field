@@ -9,9 +9,9 @@ import { words } from './analysis.js';
 import { familyOf } from './kind.js';
 
 /* ---------- the project, read from the survey's name in Kobo ---------- */
-// "T25012 Menongue - Agregado familiar": the code is a T and at least three digits, because T0, T1 and T2 are
-// often the rounds of a study. Text before the code makes another project, so "TEST - T25012" never mixes
-// with "T25012".
+// "T12345 Lisboa - Agregado familiar": the code is a T and at least three digits, because T0, T1 and T2 are
+// often the rounds of a study. Text before the code makes another project, so "TEST - T12345" never mixes
+// with "T12345".
 const CODE = /^(.*?)(?<![\p{L}\p{N}])(T\d{3,})(?![\p{L}\p{N}])/iu;
 const SEPARATOR = /\s+[-–—]\s+|\s*[:|]\s+/;
 const trimmed = (text) => text.replace(/^[\s\-–—:|_,.]+|[\s\-–—:|_,]+$/g, '');
@@ -20,7 +20,7 @@ function readName(name) {
   const [start, before, code] = CODE.exec(name) ?? [];
   if (!start) return null;
   const rest = name.slice(start.length);
-  const place = SEPARATOR.test(rest) ? rest.split(SEPARATOR)[0] : ''; // "T25012 Agregado familiar" names no place
+  const place = SEPARATOR.test(rest) ? rest.split(SEPARATOR)[0] : ''; // "T12345 Agregado familiar" names no place
   return { key: [...words(before), code.toLowerCase()].filter(Boolean).join(' '), head: trimmed(start + place), rest };
 }
 

@@ -2,7 +2,7 @@
   "name": "field",
   "version": "0.1.0",
   "private": true,
-  "description": "Web app for KoboToolbox: redundant copy, quality checks and analysis of field survey data",
+  "description": "Analysis of KoboToolbox surveys and counts",
   "type": "module",
   "engines": {
     "node": ">=22"

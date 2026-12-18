@@ -1,4 +1,4 @@
-// The exported files, against invented data. Expected values are written by hand.
+// The exported files, against fictional data. Expected values are written by hand.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import { columnName, workbook } from '../site/js/xlsx.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url)));
 
-const asset = { name: 'Invented', content: {
+const asset = { name: 'Fictional', content: {
   choices: [['a', 'Well; deep'], ['b', 'River']].map(([name, label]) => ({ list_name: 'l', name, label: [label] })),
   survey: [
     { type: 'start', name: 'start' }, { type: 'calculate', name: 'score' },

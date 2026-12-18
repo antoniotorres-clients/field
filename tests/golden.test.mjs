@@ -1,7 +1,7 @@
 // Golden test: outputs that the pedestrian counter work (crosstabs inside a repeat group and later steps) must
 // leave exactly as they were. Recorded on main at e9402ee, before any of that work, into fixtures/golden.json.
 // Covers crossQuestions, crosstab (every pair the page offers), keyFindings and the requests sent to the AI,
-// for every invented fixture and the demo study. All data is invented.
+// for every fictional fixture and the demo study. All data is fictional.
 // Record again only on purpose, on unchanged code: GOLDEN=record node --test tests/golden.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
